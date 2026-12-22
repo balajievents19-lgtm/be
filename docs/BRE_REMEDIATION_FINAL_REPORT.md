@@ -2,7 +2,7 @@
 
 **Date:** 22 December 2026  
 **Repository:** `C:/laragon/www/be`  
-**Branch / deployed commit:** `main` / `818ea316`  
+**Branch / deployed commit:** `main` / `10475cc9`  
 **Production:** https://www.balajiroyalevents.com/  
 **Recovery point:** `recovery/pre-remediation-dc1d569c` at `dc1d569c`
 
@@ -12,7 +12,9 @@ This report closes the 35 findings in `docs/BRE_FINAL_FINDINGS_REGISTER.csv`. Un
 
 Safe technical defects were corrected, tested, deployed, and rechecked on the live site. Owner-dependent content was not invented. Conflicting street addresses, unapproved package prices, unverified statistics, missing social URLs, empty gallery categories, missing founder/about photos, empty Google review texts, and disabled captcha now use honest public fallbacks.
 
-GitHub Actions CI and Deploy production both succeeded for `818ea316`. Live `/api/room-events` remains 404. Room Allocation files remain untracked and were not deployed. Nginx, DNS, and SSL were not changed. HTTP apex still uses two hops.
+GitHub Actions CI and Deploy production both succeeded for `818ea316` and again for continuation commit `10475cc9`. Live `/api/room-events` remains 404. Room Allocation files remain untracked and were not deployed. Nginx, DNS, and SSL were not changed. HTTP apex still uses two hops.
+
+Continuation on 22 December 2026 rechecked source, local runtime, and the live site. The three Playwright tests that had failed and then passed were reproduced as local overload plus an empty SEO payload path. Public pages now keep a published meta description if SEO resolve fails. After that fix, Laravel 323/323, frontend unit 54/54, and Playwright 50/50 passed. Deploy `10475cc9` was live-verified.
 
 ## 2. All 35 findings and final status
 
@@ -78,6 +80,7 @@ Finding-level evidence is in `docs/BRE_REMEDIATION_FINAL_REGISTER.csv`.
 - CSP Report-Only added; captcha left disabled; privacy page documents DNT/GPC.
 - Production checklist updated for protected media.
 - Unused `frontend/app/data/home.ts` removed.
+- Public pages keep a published meta description when `/api/seo/resolve` fails.
 
 ## 4. Exact files created
 
@@ -89,6 +92,8 @@ Finding-level evidence is in `docs/BRE_REMEDIATION_FINAL_REGISTER.csv`.
 - `backend/tests/Unit/PublicNapTest.php`
 - `frontend/server/middleware/trailing-slash.ts`
 - `frontend/tests/unit/faqPreviewState.test.ts`
+- `frontend/app/utils/seoFallback.ts`
+- `frontend/tests/unit/seoFallback.test.ts`
 - `docs/BRE_REMEDIATION_FINAL_REGISTER.csv`
 - `docs/BRE_REMEDIATION_FINAL_REPORT.md`
 
@@ -134,8 +139,11 @@ Finding-level evidence is in `docs/BRE_REMEDIATION_FINAL_REGISTER.csv`.
 - `frontend/app/pages/packages.vue`
 - `frontend/app/pages/privacy-policy.vue`
 - `frontend/app/pages/reset-password.vue`
+- `frontend/app/composables/usePageSeo.ts`
 - `frontend/e2e/smoke.spec.ts`
 - `frontend/nuxt.config.ts`
+- `frontend/playwright.config.ts`
+- `backend/app/Http/Middleware/SecurityHeaders.php`
 
 Deleted: `frontend/app/data/home.ts`
 
@@ -199,7 +207,7 @@ Live after deploy:
 
 Audit crawl samples: gallery 6113 ms, tent-mandap 8390 ms, contact 3176 ms.
 
-Live HTML after deploy, three repeats, milliseconds:
+Live HTML after deploy `818ea316`, three repeats, milliseconds:
 
 | URL | Times |
 |---|---|
@@ -210,6 +218,15 @@ Live HTML after deploy, three repeats, milliseconds:
 | `/services/stage-lighting-led` | 594, 452, 439 |
 | `/faq` | 568, 1007, 448 |
 | `/` | 491, 488, 474 |
+
+Live HTML after continuation deploy `10475cc9`:
+
+| URL | Times |
+|---|---|
+| `/gallery` | 491, 484, 433 |
+| `/services/tent-mandap-venue-setup` | 515, 525, 462 |
+| `/contact` | 794, 444, 503 |
+| `/` | 589, 568, 531 |
 
 Lighthouse and field Core Web Vitals were not measured. Local Windows preview timings were slower and are not used as production evidence.
 
@@ -234,16 +251,23 @@ Local 320px and 375px checks matched the same layout. Real iPhone/Android hardwa
 
 ## 15. Test results
 
-Executed:
+Continuation run on 22 December 2026:
 
 - `php artisan test --compact`: 323 passed.
-- Frontend unit tests: 51 passed.
+- Frontend unit tests: 54 passed.
 - `pnpm lint`: passed.
 - `pnpm typecheck`: passed.
 - `pnpm build`: passed.
-- Playwright desktop + mobile: 50 unique tests passed after a serial run and a rerun of three load-related failures.
-- GitHub Actions `ci` for `818ea316`: success.
-- GitHub Actions `Deploy production` run 72: success.
+- Playwright desktop + mobile: 50/50 passed on the first continuation run.
+- Targeted rerun of the three previously flaky names: 6/6 passed.
+- GitHub Actions `ci` for `10475cc9`: success. https://github.com/balajievents19-lgtm/be/actions/runs/51128258308
+- GitHub Actions `Deploy production` for `10475cc9`: success. https://github.com/balajievents19-lgtm/be/actions/runs/51128258231
+
+Earlier remediation run:
+
+- Frontend unit tests: 51 passed before the SEO fallback unit tests were added.
+- Playwright first serial run: 47 passed / 3 failed, then those 3 passed on rerun.
+- GitHub Actions `ci` and `Deploy production` for `818ea316`: success.
 
 Not executed:
 
@@ -257,16 +281,20 @@ Not executed:
 
 ## 16. Production deployment details
 
-- Commit `818ea316` pushed to `origin/main`.
-- Deploy workflow: https://github.com/balajievents19-lgtm/be/actions/runs/51122649127
+- Commit `818ea316` first deployed the audit corrections.
+- Continuation commit `10475cc9` pushed to `origin/main`.
+- Deploy workflow: https://github.com/balajievents19-lgtm/be/actions/runs/51128258231
 - Deploy script: `deploy/deploy.sh`
-- Safe migration ran. No `migrate:fresh`, `db:wipe`, or truncate.
-- Room Allocation was not in the commit.
+- Safe migration ran on the first remediation deploy. No `migrate:fresh`, `db:wipe`, or truncate.
+- Room Allocation was not in either commit.
 - Nginx, DNS, and SSL were not edited.
+- Fageriya was not opened, inspected, modified, or deployed.
 
 ## 17. URLs verified
 
-The 73 inventory URLs were requested after deploy. Public pages returned 200 with one H1. Missing blog, FAQ, gallery, and service URLs returned branded 404. `/admin` redirected to `/admin/login`. `/storage/` returned 404. `/up`, `/sitemap.xml`, and `/robots.txt` returned 200. `/api/room-events` returned 404.
+The 73 inventory URLs were requested after the first remediation deploy. Public pages returned 200 with one H1. Missing blog, FAQ, gallery, and service URLs returned branded 404. `/admin` redirected to `/admin/login`. `/storage/` returned 404. `/up`, `/sitemap.xml`, and `/robots.txt` returned 200. `/api/room-events` returned 404.
+
+After continuation deploy `10475cc9`, live rechecks confirmed `/`, `/blog`, `/contact`, `/about`, `/packages`, the Alsisar blog post, and the contact FAQ each returned 200, one H1, and a meta description. `/about/` still 301s to `/about`. `/api/room-events` remains 404.
 
 Also verified:
 
@@ -305,7 +333,7 @@ Do not send invented testimonials, ratings, team identities, package inclusions,
 ## 20. Rollback information
 
 1. Recovery branch: `recovery/pre-remediation-dc1d569c` (`dc1d569c`).
-2. Previous production commit before this deploy: `dc1d569c`.
+2. Previous production commit before the continuation deploy: `818ea316`. Pre-remediation recovery remains `dc1d569c`.
 3. To roll back application code: restore that SHA on the server and re-run `deploy/deploy.sh`.
 4. Do not wipe the production database.
 5. The copy-correction migration does not auto-reverse. Title, SFX spacing, and FAQ wording would need a manual CMS edit if a content rollback is required.
@@ -325,3 +353,52 @@ After deploy, live checks still showed:
 - GA4 ID `G-Z7BBNY3S93` in settings
 
 These historical items were rechecked as live public behavior. Admin-only historical items were not re-exercised without credentials.
+
+## Playwright flake investigation
+
+The three tests that failed in the earlier serial run and passed on rerun were:
+
+1. Chromium `smoke /blog renders` — `meta[name="description"]` not found.
+2. Chromium `detail /blog/royal-wedding-mandap-decoration-alsisar-mahal-rajasthan has one h1` — `net::ERR_NETWORK_IO_SUSPENDED`.
+3. Mobile `smoke /contact renders` — `meta[name="description"]` not found.
+
+Evidence:
+
+- Idle local preview and live HTML for `/blog`, `/contact`, and the blog detail already contained meta descriptions and one H1.
+- The serial Playwright run started at the same time as a concurrent local HTML timing crawl. Laravel logs showed `/api/seo/resolve`, `/api/blog`, `/api/settings`, gallery, and service requests queued on `php artisan serve`.
+- Two local PHP servers were later found bound to `127.0.0.1:8000`. One duplicate was stopped before the continuation Playwright run.
+- `usePageSeo` returned an empty payload when `/api/seo/resolve` failed, and `useSeoMeta` then omitted the description tag.
+- Concurrent local fetches reproduced timeouts. Idle repeats did not omit meta tags.
+
+Correction:
+
+- Retry SEO resolve once, then fall back to `/api/seo`.
+- Always emit the published website description when a page description is missing.
+- Keep a default Nuxt meta description.
+- Run local Playwright with one worker, one retry, and a longer navigation timeout.
+
+After that correction, all 50 Playwright tests passed on the first continuation run.
+
+## Closure categories
+
+### Verified fixes
+
+ULT-SEO-001, ULT-SEO-002, ULT-SEO-003, ULT-CNT-010, ULT-CNT-012, ULT-A11Y-001, ULT-A11Y-002, ULT-A11Y-003, ULT-FE-001, ULT-FE-002, ULT-FE-003, ULT-FE-004, ULT-SEC-001, ULT-PERF-001, ULT-QA-001, ULT-INFRA-002, ULT-WIP-001, ULT-CQ-001.
+
+ULT-A11Y-002 is verified in deployed source. A logged-in live account session was not opened.
+
+### Safe fallbacks
+
+ULT-CNT-001 city-level address. ULT-CNT-002 hidden empty social profiles. ULT-CNT-003 rating, count, and Maps without invented quotes. ULT-CNT-004 and ULT-CNT-005 Enquire for Pricing. ULT-CNT-006 Coming Soon gallery categories. ULT-CNT-007 initials avatar. ULT-CNT-008 unpublished statistics. ULT-CNT-009 text-led About page. ULT-CNT-011 Jaipur claim neutralized to Khetri. ULT-SEC-002 captcha remains disabled. ULT-SEC-003 DNT/GPC documented; no consent banner without a legal decision.
+
+### Owner-input dependencies
+
+Official street address, social profile URLs, approved package prices, genuine gallery and founder/about photographs, statistics confirmation, Jaipur service-area decision, captcha enablement, and consent-banner/legal decision.
+
+### External-access dependencies
+
+ULT-SEO-004 Nginx one-hop HTTP apex redirect. ULT-CNT-003 Google Places review texts. ULT-AN-001 GA4 account. BRE-SEO-003 Search Console. ULT-ADM-001 admin credentials. ULT-INFRA-001 backups, restore, logs, and monitoring. Turnstile keys if captcha is enabled.
+
+### Genuinely blocked items
+
+No executable public-site defect remains blocked. Remaining open items need owner content, private account access, or authorized server/ops access. Room Allocation remains intentionally undeployed.
