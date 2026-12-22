@@ -74,12 +74,14 @@ export default defineNuxtConfig({
     '/': { prerender: false },
     // Production Nginx sends unknown paths to Nuxt. Proxy display images to Laravel.
     '/protected-media/**': { proxy: 'http://127.0.0.1:8000/protected-media/**' },
+    '/up': { proxy: 'http://127.0.0.1:8000/up' },
     '/**': {
       headers: {
         'X-Content-Type-Options': 'nosniff',
         'X-Frame-Options': 'SAMEORIGIN',
         'Referrer-Policy': 'strict-origin-when-cross-origin',
-        'Permissions-Policy': 'camera=(), microphone=(), geolocation=(self)'
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=(self)',
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains'
       }
     }
   },

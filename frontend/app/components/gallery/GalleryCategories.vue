@@ -130,7 +130,7 @@ const { data: categories, pending, failed } = useGalleryCategories()
                 class="m-0 mt-1 text-xs text-[#888]"
               >
                 {{ category.image_count === 0
-                  ? 'Photos not added yet'
+                  ? 'Real Photos Coming Soon'
                   : (category.image_count === 1 ? '1 photo' : `${category.image_count} photos`) }}
               </p>
             </div>

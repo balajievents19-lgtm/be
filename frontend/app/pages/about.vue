@@ -4,10 +4,12 @@ import { contactBoxesFromSettings } from '~/utils/content'
 
 const seo = usePageSeo({ type: 'about' })
 const { data: settings } = useSettings()
+const { data: home } = await useHome()
 await seo
 
 const about = computed(() => settings.value?.about ?? null)
 const contactBoxes = computed(() => contactBoxesFromSettings(settings.value))
+const teamMembers = computed(() => home.value?.team_members ?? [])
 </script>
 
 <template>
@@ -38,6 +40,53 @@ const contactBoxes = computed(() => contactBoxesFromSettings(settings.value))
         :mission="about?.mission"
         :journey="about?.journey"
       />
+
+      <section
+        v-if="teamMembers.length"
+        class="bg-[#fbf7f2] py-16"
+        aria-labelledby="team-heading"
+      >
+        <UContainer class="mx-auto max-w-[1170px]">
+          <h2
+            id="team-heading"
+            class="m-0 text-center font-['Domine',Georgia,serif] text-3xl text-[#333]"
+          >
+            Our Team
+          </h2>
+          <div class="mt-10 grid grid-cols-1 gap-6 min-[768px]:grid-cols-2 min-[992px]:grid-cols-3">
+            <article
+              v-for="member in teamMembers"
+              :key="member.id"
+              class="rounded-[10px] border border-[#ececec] bg-white p-6 text-center"
+            >
+              <img
+                v-if="member.photo"
+                :src="member.photo"
+                :alt="member.name"
+                class="mx-auto mb-4 size-28 rounded-full object-cover"
+                width="112"
+                height="112"
+                loading="lazy"
+              >
+              <h3 class="m-0 font-['Domine',Georgia,serif] text-xl text-[#333]">
+                {{ member.name }}
+              </h3>
+              <p
+                v-if="member.role"
+                class="mt-2 text-sm text-brand-500"
+              >
+                {{ member.role }}
+              </p>
+              <p
+                v-if="member.bio"
+                class="mt-3 text-sm leading-6 text-[#555]"
+              >
+                {{ member.bio }}
+              </p>
+            </article>
+          </div>
+        </UContainer>
+      </section>
 
       <AboutContactSection :boxes="contactBoxes" />
     </main>

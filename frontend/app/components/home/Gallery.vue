@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { GalleryCategoryCard } from '~/composables/useGallery'
+import type { GalleryItem } from '~/types/gallery'
 
 const props = withDefaults(defineProps<{
   categories?: GalleryCategoryCard[] | null
+  featured?: GalleryItem[] | null
   pending?: boolean
   failed?: boolean
 }>(), {
   categories: null,
+  featured: null,
   pending: false,
   failed: false
 })
@@ -32,6 +35,7 @@ const fetched = props.categories == null ? useGalleryCategories() : null
 
 /** Homepage shows the first 4 categories from existing API order. */
 const homepageCategories = computed(() => (props.categories ?? fetched?.data.value ?? []).slice(0, 4))
+const featuredItems = computed(() => (props.featured ?? []).filter(item => item.image || item.thumbnail).slice(0, 8))
 const pending = computed(() => props.categories == null ? Boolean(fetched?.pending.value) : props.pending)
 const failed = computed(() => props.categories == null ? Boolean(fetched?.failed.value) : props.failed)
 
@@ -40,7 +44,7 @@ const categoryIcon = (slug: string) => CATEGORY_ICON_BY_SLUG[slug] || 'icon-thum
 const photoLabel = (category: GalleryCategoryCard) => {
   const count = category.image_count ?? 0
   if (count === 0) {
-    return 'Photos not added yet'
+    return 'Real Photos Coming Soon'
   }
   return count === 1 ? '1 photo' : `${count} photos`
 }
@@ -91,11 +95,52 @@ const photoLabel = (category: GalleryCategoryCard) => {
       </p>
 
       <p
-        v-else-if="!homepageCategories.length"
+        v-else-if="!featuredItems.length && !homepageCategories.length"
         class="mt-10 pb-6 text-center text-sm text-[#666]"
       >
-        No gallery categories available right now.
+        Real Photos Coming Soon.
       </p>
+
+      <template v-else-if="featuredItems.length">
+        <div class="-mx-[12px] mt-10 flex flex-wrap">
+          <article
+            v-for="item in featuredItems"
+            :key="item.id"
+            class="mb-8 w-full px-[12px] max-[767px]:w-full min-[768px]:w-1/2 min-[992px]:w-1/4"
+          >
+            <NuxtLink
+              :to="item.category?.slug ? `/gallery/${item.category.slug}` : '/gallery'"
+              class="group block h-full overflow-hidden rounded-[10px] border border-solid border-[#ececec] bg-white no-underline shadow-[0_8px_24px_rgba(16,15,15,0.08)]"
+            >
+              <div class="card-media-frame">
+                <img
+                  :src="item.thumbnail || item.image || ''"
+                  :alt="item.alt_text || item.title"
+                  width="1200"
+                  height="1200"
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  @contextmenu.prevent
+                >
+              </div>
+              <div class="px-4 py-4 text-center">
+                <h3 class="m-0 font-['Domine',Georgia,'Times_New_Roman',serif] text-lg font-bold leading-7 text-[#333333]">
+                  {{ item.title }}
+                </h3>
+              </div>
+            </NuxtLink>
+          </article>
+        </div>
+        <div class="mt-2 mb-2 flex justify-center">
+          <NuxtLink
+            to="/gallery"
+            class="inline-block rounded-[3px] border border-solid border-brand-500 bg-brand-500 px-10 py-[14px] text-center text-sm font-normal uppercase leading-5 tracking-wide text-white shadow-[inset_0_1px_0_#e0a97f] transition-colors duration-1000 hover:border-brand-600 hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+          >
+            View All Gallery
+          </NuxtLink>
+        </div>
+      </template>
 
       <template v-else>
         <div class="-mx-[12px] mt-10 flex flex-wrap">

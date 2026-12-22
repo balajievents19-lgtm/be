@@ -20,6 +20,7 @@ const ctaSections = computed(() => home.value?.cta_sections ?? [])
 const googleReviews = computed(() => home.value?.google_reviews ?? null)
 const featuredCustomerReviews = computed(() => home.value?.featured_customer_reviews ?? [])
 const galleryCategories = computed(() => home.value?.gallery_categories ?? [])
+const featuredGallery = computed(() => home.value?.featured_gallery ?? [])
 const homepageMedia = computed(() => home.value?.external_media ?? [])
 const sections = computed(() => ({
   ...defaultHomepageSections(),
@@ -65,6 +66,7 @@ const sections = computed(() => ({
       <HomeGallery
         v-if="sections.gallery"
         :categories="galleryCategories"
+        :featured="featuredGallery"
         :pending="pending"
         :failed="failed"
       />

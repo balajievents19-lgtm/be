@@ -9,6 +9,7 @@ use App\Models\GalleryCategory;
 use App\Models\GalleryItem;
 use App\Models\Service;
 use App\Services\Seo\SeoService;
+use App\Support\ContentCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -22,7 +23,7 @@ class SeoController extends Controller
     public function show(): JsonResponse
     {
         return response()->json([
-            'data' => $this->seo->forWebsite(),
+            'data' => ContentCache::remember(ContentCache::SEO_HOME, fn () => $this->seo->forWebsite()),
         ]);
     }
 
@@ -35,56 +36,63 @@ class SeoController extends Controller
         $slug = (string) $request->query('slug', '');
         $path = (string) $request->query('path', '/');
         $title = (string) $request->query('title', 'Page');
+        $description = (string) $request->query('description', '');
 
-        $payload = match ($type) {
-            'home' => $this->seo->forHome(),
-            'website' => $this->seo->forWebsite(),
-            'about' => $this->seo->forAbout(),
-            'services' => $this->seo->forServicesIndex(),
-            'service' => $this->seo->forService(
-                Service::query()->active()->where('slug', $slug)->firstOrFail()
-            ),
-            'packages' => $this->seo->forPackages(),
-            // Without slug: gallery index. With slug: legacy gallery-item resolve.
-            'gallery' => filled($slug)
-                ? $this->seo->forGalleryItem(
-                    GalleryItem::query()->active()->where('slug', $slug)->firstOrFail()
-                )
-                : $this->seo->forGalleryIndex(),
-            'gallery-category' => $this->seo->forGalleryCategory(
-                GalleryCategory::query()
-                    ->active()
-                    ->where('slug', $slug)
-                    ->with(['items' => fn ($query) => $query->active()->ordered()->limit(1)])
-                    ->firstOrFail()
-            ),
-            'gallery-item' => $this->seo->forGalleryItem(
-                GalleryItem::query()->active()->where('slug', $slug)->firstOrFail()
-            ),
-            'blog' => filled($slug)
-                ? $this->seo->forBlogPost(
-                    BlogPost::query()->published()->where('slug', $slug)->with('category')->firstOrFail()
-                )
-                : $this->seo->forBlogIndex(),
-            'blog-index' => $this->seo->forBlogIndex(),
-            'faq' => filled($slug)
-                ? $this->seo->forFaqDetail(
-                    Faq::query()->active()->where('slug', $slug)->firstOrFail()
-                )
-                : $this->seo->forFaqPage(
-                    Faq::query()->active()->ordered()->get()
-                ),
-            'faq-detail' => $this->seo->forFaqDetail(
-                Faq::query()->active()->where('slug', $slug)->firstOrFail()
-            ),
-            'contact' => $this->seo->forContact(),
-            'events' => $this->seo->forEvents(),
-            'media' => $this->seo->forMedia(),
-            'privacy' => $this->seo->forPrivacy(),
-            'terms' => $this->seo->forTerms(),
-            'static' => $this->seo->forStaticPage($path, $title, $request->query('description')),
-            default => abort(422, 'Unsupported SEO type.'),
-        };
+        $payload = ContentCache::rememberShow(
+            'seo-resolve',
+            md5($type.'|'.$slug.'|'.$path.'|'.$title.'|'.$description),
+            function () use ($type, $slug, $path, $title, $description) {
+                return match ($type) {
+                    'home' => $this->seo->forHome(),
+                    'website' => $this->seo->forWebsite(),
+                    'about' => $this->seo->forAbout(),
+                    'services' => $this->seo->forServicesIndex(),
+                    'service' => $this->seo->forService(
+                        Service::query()->active()->where('slug', $slug)->firstOrFail()
+                    ),
+                    'packages' => $this->seo->forPackages(),
+                    // Without slug: gallery index. With slug: legacy gallery-item resolve.
+                    'gallery' => filled($slug)
+                        ? $this->seo->forGalleryItem(
+                            GalleryItem::query()->active()->where('slug', $slug)->firstOrFail()
+                        )
+                        : $this->seo->forGalleryIndex(),
+                    'gallery-category' => $this->seo->forGalleryCategory(
+                        GalleryCategory::query()
+                            ->active()
+                            ->where('slug', $slug)
+                            ->with(['items' => fn ($query) => $query->active()->ordered()->limit(1)])
+                            ->firstOrFail()
+                    ),
+                    'gallery-item' => $this->seo->forGalleryItem(
+                        GalleryItem::query()->active()->where('slug', $slug)->firstOrFail()
+                    ),
+                    'blog' => filled($slug)
+                        ? $this->seo->forBlogPost(
+                            BlogPost::query()->published()->where('slug', $slug)->with('category')->firstOrFail()
+                        )
+                        : $this->seo->forBlogIndex(),
+                    'blog-index' => $this->seo->forBlogIndex(),
+                    'faq' => filled($slug)
+                        ? $this->seo->forFaqDetail(
+                            Faq::query()->active()->where('slug', $slug)->firstOrFail()
+                        )
+                        : $this->seo->forFaqPage(
+                            Faq::query()->active()->ordered()->get()
+                        ),
+                    'faq-detail' => $this->seo->forFaqDetail(
+                        Faq::query()->active()->where('slug', $slug)->firstOrFail()
+                    ),
+                    'contact' => $this->seo->forContact(),
+                    'events' => $this->seo->forEvents(),
+                    'media' => $this->seo->forMedia(),
+                    'privacy' => $this->seo->forPrivacy(),
+                    'terms' => $this->seo->forTerms(),
+                    'static' => $this->seo->forStaticPage($path, $title, $description !== '' ? $description : null),
+                    default => abort(422, 'Unsupported SEO type.'),
+                };
+            }
+        );
 
         return response()->json([
             'data' => $payload,

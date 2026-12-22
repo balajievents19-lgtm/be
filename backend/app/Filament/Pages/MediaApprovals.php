@@ -122,10 +122,20 @@ class MediaApprovals extends Page implements HasTable
         Notification::make()->title('Approved')->success()->send();
     }
 
+    public ?string $externalRejectNotes = null;
+
     public function rejectExternal(int $id): void
     {
+        $notes = trim((string) $this->externalRejectNotes);
+        if ($notes === '') {
+            Notification::make()->title('A rejection reason is required')->danger()->send();
+
+            return;
+        }
+
         $record = ExternalMedia::query()->findOrFail($id);
-        ContentModeration::reject(Auth::user(), $record);
+        ContentModeration::reject(Auth::user(), $record, mb_substr($notes, 0, 500));
+        $this->externalRejectNotes = null;
         Notification::make()->title('Rejected')->danger()->send();
     }
 }

@@ -1,18 +1,12 @@
 <script setup lang="ts">
+const seo = usePageSeo({
+  type: 'static',
+  path: '/invite',
+  title: 'Invite Friends',
+  description: 'Invite friends and family to plan their celebration with Balaji Royal Events.'
+})
 const { data: settings } = useSettings()
-const canonical = `${useRequestURL().origin}/invite`
-
-useSeoMeta({
-  title: 'Invite Friends | Balaji Royal Events',
-  description: 'Invite friends and family to plan their celebration with Balaji Royal Events.',
-  ogTitle: 'Invite Friends | Balaji Royal Events',
-  ogUrl: canonical,
-  twitterCard: 'summary_large_image'
-})
-
-useHead({
-  link: [{ rel: 'canonical', href: canonical }]
-})
+await seo
 </script>
 
 <template>

@@ -1,18 +1,12 @@
 <script setup lang="ts">
+const seo = usePageSeo({
+  type: 'static',
+  path: '/vendor',
+  title: 'Become a Vendor',
+  description: 'Partner with Balaji Royal Events as an approved vendor for weddings and celebrations across Rajasthan.'
+})
 const { data: settings } = useSettings()
-const canonical = `${useRequestURL().origin}/vendor`
-
-useSeoMeta({
-  title: 'Become a Vendor | Balaji Royal Events',
-  description: 'Partner with Balaji Royal Events as an approved vendor for weddings and celebrations across Rajasthan.',
-  ogTitle: 'Become a Vendor | Balaji Royal Events',
-  ogUrl: canonical,
-  twitterCard: 'summary_large_image'
-})
-
-useHead({
-  link: [{ rel: 'canonical', href: canonical }]
-})
+await seo
 </script>
 
 <template>
@@ -33,11 +27,10 @@ useHead({
         <UContainer class="mx-auto max-w-[800px] text-center">
           <p class="m-0 text-base leading-7 text-[#555]">
             Balaji Royal Events works with trusted décor, catering, photography, DJ, and venue partners across Rajasthan.
-            Share your profile and portfolio with our team for admin review before any public listing.
+            Share your profile and portfolio with our team for review before any public listing.
           </p>
           <p class="mt-4 text-sm leading-6 text-[#666]">
-            Vendor portal features — Profile, Portfolio, Upload, Admin Approval, and Payments — are part of the
-            enterprise roadmap. Until then, send your partnership enquiry and our team will respond personally.
+            Send your partnership enquiry through the contact form. Our team will respond personally.
           </p>
           <NuxtLink
             to="/contact"

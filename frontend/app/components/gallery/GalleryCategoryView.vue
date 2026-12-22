@@ -110,7 +110,7 @@ const onThumbError = (event: Event) => {
         v-else-if="!hasMedia"
         class="pb-10 text-center text-sm text-[#666]"
       >
-        No images in this category yet.
+        Real Photos Coming Soon.
       </p>
 
       <template v-else>

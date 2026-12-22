@@ -115,7 +115,7 @@ class BlogSeeder extends Seeder
                 'seo_title' => $title.' | Balaji Royal Events Blog',
                 'seo_description' => $excerpt,
                 'seo_keywords' => implode(', ', $tagSets[$index]),
-                'canonical_url' => 'http://localhost:3000/blog/'.Str::slug($title),
+                'canonical_url' => 'https://www.balajiroyalevents.com/blog/'.Str::slug($title),
                 'opengraph_image' => $image,
                 'schema_type' => 'BlogPosting',
                 'reading_time' => null,

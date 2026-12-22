@@ -23,14 +23,14 @@ class SettingSeederTest extends TestCase
 
         $this->assertSame('Balaji Royal Events', $setting->company_name);
         $this->assertSame('Trusted wedding & event management in Rajasthan', $setting->company_tagline);
-        $this->assertSame('+91-9462577065', $setting->phone);
-        $this->assertSame('+91-9462577065', $setting->whatsapp);
+        $this->assertSame('+91-9672155556', $setting->phone);
+        $this->assertSame('+91-9672155556', $setting->whatsapp);
         $this->assertSame('balajievents19@gmail.com', $setting->email);
         $this->assertSame('balajievents19@gmail.com', $setting->support_email);
         $this->assertSame('Shop No.15, Road No.3, Opposite : Jamuna Resort Jhunjhunu (Rajasthan)', $setting->address);
         $this->assertSame("Monday – Saturday: 10:00 AM – 7:00 PM\nSunday: By appointment", $setting->working_hours);
         $this->assertSame('Closed on major public holidays. Please call ahead to confirm.', $setting->holiday_text);
-        $this->assertSame('+91-9462577065', $setting->emergency_contact);
+        $this->assertSame('+91-9672155556', $setting->emergency_contact);
         $this->assertSame('Balaji Royal Events | Wedding & Event Management in Rajasthan', $setting->meta_title);
         $this->assertSame('index, follow', $setting->robots);
         $this->assertSame('#f15b22', $setting->primary_color);
@@ -63,7 +63,7 @@ class SettingSeederTest extends TestCase
         $this->assertSame('custom@example.com', $setting->email);
         $this->assertSame('Custom tagline kept', $setting->company_tagline);
         $this->assertSame('balajievents19@gmail.com', $setting->support_email);
-        $this->assertSame('+91-9462577065', $setting->whatsapp);
+        $this->assertSame('+91-9672155556', $setting->whatsapp);
     }
 
     public function test_it_is_idempotent_and_never_sets_localhost_canonical_url(): void

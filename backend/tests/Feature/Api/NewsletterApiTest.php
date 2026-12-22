@@ -48,6 +48,24 @@ class NewsletterApiTest extends TestCase
         $this->assertSame(1, NewsletterSubscriber::query()->count());
     }
 
+    public function test_newsletter_does_not_reactivate_unsubscribed_email(): void
+    {
+        NewsletterSubscriber::query()->create([
+            'email' => 'ada@example.com',
+            'first_name' => 'Ada',
+            'status' => \App\Enums\NewsletterSubscriberStatus::Unsubscribed,
+            'subscribed_at' => now()->subDay(),
+        ]);
+
+        $this->postJson('/api/newsletter', $this->validPayload())
+            ->assertStatus(409);
+
+        $this->assertSame(
+            \App\Enums\NewsletterSubscriberStatus::Unsubscribed,
+            NewsletterSubscriber::query()->where('email', 'ada@example.com')->first()?->status
+        );
+    }
+
     public function test_newsletter_requires_valid_email(): void
     {
         $this->postJson('/api/newsletter', [

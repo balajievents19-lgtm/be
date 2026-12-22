@@ -33,7 +33,7 @@ class ManageFeaturedGallerySection extends EditWebsiteSettingPage
         return [
             Placeholder::make('featured_gallery_help')
                 ->label('How this works')
-                ->content('The gallery images shown on the homepage are chosen from your gallery. Open Gallery → Images, edit an image, and turn on "Show on Homepage" for each one you want to feature.'),
+                ->content('The homepage gallery shows images marked "Show on Homepage". If none are marked, it falls back to the first gallery categories. Open Gallery → Images to choose featured photographs.'),
         ];
     }
 

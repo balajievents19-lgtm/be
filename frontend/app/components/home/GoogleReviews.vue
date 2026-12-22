@@ -16,6 +16,7 @@ const props = withDefaults(defineProps<{
 })
 
 const featuredCards = computed(() => (props.featuredReviews ?? []).slice(0, 4))
+const googleReviewCards = computed(() => (props.reviews?.reviews ?? []).filter(item => item.text?.trim()).slice(0, 6))
 
 const mapsUrl = computed(() => {
   const configured = props.reviews?.maps_url?.trim()
@@ -86,6 +87,36 @@ const stars = (rating: number | null | undefined) => {
       >
         Loading Google reviews…
       </p>
+
+      <div
+        v-if="googleReviewCards.length"
+        class="mb-8 grid grid-cols-1 gap-5 min-[768px]:grid-cols-2"
+      >
+        <article
+          v-for="(item, index) in googleReviewCards"
+          :key="`${item.author_name}-${index}`"
+          class="rounded-2xl border border-[#ead9c4] bg-white p-6 shadow-[0_8px_24px_rgba(26,18,8,0.06)]"
+        >
+          <p
+            v-if="item.rating"
+            class="m-0 text-[#b8863b]"
+          >
+            {{ '★'.repeat(stars(item.rating)) }}
+          </p>
+          <p class="mt-3 text-sm leading-6 text-[#444]">
+            {{ item.text }}
+          </p>
+          <p class="mt-4 text-sm font-semibold text-[#222]">
+            {{ item.author_name }}
+          </p>
+          <p
+            v-if="item.relative_time"
+            class="mt-1 text-xs text-[#888]"
+          >
+            {{ item.relative_time }}
+          </p>
+        </article>
+      </div>
 
       <div
         v-if="featuredCards.length"

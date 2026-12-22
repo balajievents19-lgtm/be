@@ -4,7 +4,10 @@ namespace App\Filament\Pages\Services;
 
 use App\Filament\Clusters\ServicesCluster;
 use App\Filament\Pages\EditWebsiteSettingPage;
+use App\Filament\Resources\ServicePackages\ServicePackageResource;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Placeholder;
+use Filament\Support\Icons\Heroicon;
 
 class ManageServicePricing extends EditWebsiteSettingPage
 {
@@ -27,7 +30,18 @@ class ManageServicePricing extends EditWebsiteSettingPage
         return [
             Placeholder::make('help')
                 ->label('How pricing works')
-                ->content('Create and edit package prices under Services → Packages. Each package can show a price label such as “Starting ₹49,999”.'),
+                ->content('Package prices are edited in Services → Packages. Each package can show a price label such as “Starting ₹49,999”. This page does not store separate prices.'),
+        ];
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('openPackages')
+                ->label('Open Packages')
+                ->icon(Heroicon::OutlinedRectangleStack)
+                ->url(ServicePackageResource::getUrl('index')),
+            ...parent::getHeaderActions(),
         ];
     }
 }

@@ -1,3 +1,4 @@
+import { shouldHonorPrivacySignals } from '~/utils/firstPartyAnalytics'
 import { normalizeGaMeasurementId, shouldTrackPublicPath } from '~/utils/googleAnalytics'
 
 declare global {
@@ -16,6 +17,13 @@ const pageKey = (fullPath: string): string => fullPath.split('#')[0] || '/'
  * No consent manager exists in this project; nothing is bypassed.
  */
 export default defineNuxtPlugin(() => {
+  if (shouldHonorPrivacySignals({
+    doNotTrack: navigator.doNotTrack,
+    globalPrivacyControl: Boolean((navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl)
+  })) {
+    return
+  }
+
   const { data: settings } = useSettings()
   const route = useRoute()
 

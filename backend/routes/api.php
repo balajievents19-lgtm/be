@@ -137,10 +137,13 @@ Route::prefix('customer')->group(function (): void {
             ->middleware('throttle:customer-login')
             ->name('api.customer.reauthenticate');
         Route::post('/change-password', [AccountSecurityController::class, 'changePassword'])
+            ->middleware('throttle:customer-login')
             ->name('api.customer.change-password');
         Route::post('/change-mobile', [AccountSecurityController::class, 'changeMobile'])
+            ->middleware('throttle:customer-login')
             ->name('api.customer.change-mobile');
         Route::post('/change-email', [AccountSecurityController::class, 'changeEmail'])
+            ->middleware('throttle:customer-login')
             ->name('api.customer.change-email');
         Route::post('/verify-email', [AccountSecurityController::class, 'verifyEmail'])
             ->name('api.customer.verify-email');

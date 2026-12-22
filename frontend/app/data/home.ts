@@ -180,16 +180,11 @@ export const footerCompanyLinks: FooterLink[] = [
 ]
 
 /** Fallback only — live Footer uses CMS settings.social (never dead "#"). */
-export const footerSocialLinks: SocialLink[] = [
-  { icon: 'icon-facebook', label: 'Facebook', href: 'https://facebook.com/' },
-  { icon: 'icon-twitter', label: 'Twitter', href: 'https://x.com/' },
-  { icon: 'icon-linkedin', label: 'LinkedIn', href: 'https://linkedin.com/' },
-  { icon: 'icon-play', label: 'YouTube', href: 'https://youtube.com/' }
-]
+export const footerSocialLinks: SocialLink[] = []
 
 export const siteContact = {
   email: 'balajievents19@gmail.com',
-  phoneDisplay: '+91-9462577065',
-  phoneHref: 'tel:+919462577065',
-  address: 'Golai Mode, Road No.3, Near : J.M Bajaj Bike Agency Jhunjhunu (Rajasthan)'
+  phoneDisplay: '+91-9672155556',
+  phoneHref: 'tel:+919672155556',
+  address: 'Jhunjhunu, Rajasthan, India'
 } as const

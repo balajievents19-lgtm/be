@@ -33,6 +33,13 @@
                                 <td class="p-3">{{ $item->moderation_status }}{{ $item->brand_review_required ? ' (brand)' : '' }}</td>
                                 <td class="p-3 space-x-2">
                                     <x-filament::button size="sm" color="success" wire:click="approveExternal({{ $item->id }})">Approve</x-filament::button>
+                                    <input
+                                        type="text"
+                                        maxlength="500"
+                                        wire:model="externalRejectNotes"
+                                        placeholder="Rejection reason"
+                                        class="rounded-lg border border-gray-300 px-2 py-1 text-sm dark:border-white/10 dark:bg-white/5"
+                                    >
                                     <x-filament::button size="sm" color="danger" wire:click="rejectExternal({{ $item->id }})">Reject</x-filament::button>
                                 </td>
                             </tr>

@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\NewsletterSubscribers\Tables;
 
 use App\Enums\NewsletterSubscriberStatus;
+use App\Models\NewsletterSubscriber;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Support\Icons\Heroicon;
@@ -47,6 +49,18 @@ class NewsletterSubscribersTable
             ->filters([
                 SelectFilter::make('status')
                     ->options(NewsletterSubscriberStatus::options()),
+            ])
+            ->recordActions([
+                Action::make('unsubscribe')
+                    ->label('Unsubscribe')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->visible(fn (NewsletterSubscriber $record): bool => $record->status === NewsletterSubscriberStatus::Active)
+                    ->action(function (NewsletterSubscriber $record): void {
+                        $record->forceFill([
+                            'status' => NewsletterSubscriberStatus::Unsubscribed,
+                        ])->save();
+                    }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

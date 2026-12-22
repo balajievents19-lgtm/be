@@ -258,6 +258,19 @@ export interface HomeGalleryCategory {
   cover_image?: string | null
 }
 
+export interface TeamMemberItem {
+  id: number
+  name: string
+  role: string | null
+  bio: string | null
+  photo: string | null
+  email: string | null
+  phone: string | null
+  social_linkedin: string | null
+  social_instagram: string | null
+  sort_order: number
+}
+
 export interface HomePayload {
   settings: SiteSettings
   hero: HeroSlide[]
@@ -276,6 +289,7 @@ export interface HomePayload {
   header_navigation?: CmsNavigationItem[]
   footer_navigation?: CmsNavigationItem[]
   office_locations?: OfficeLocationItem[]
+  team_members?: TeamMemberItem[]
   statistics?: StatisticItem[]
   cta_sections?: CtaSectionItem[]
   google_reviews?: GoogleReviewsPayload | null

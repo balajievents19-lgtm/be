@@ -47,15 +47,15 @@ class SettingSeeder extends Seeder
             'company_tagline' => 'Trusted wedding & event management in Rajasthan',
             'company_description' => 'Balaji Royal Events is a wedding and event management company serving celebrations in Rajasthan, including Jhunjhunu and nearby towns. We help families plan décor, catering, entertainment, and hospitality for their special day.',
 
-            'phone' => '+91-9462577065',
-            'whatsapp' => '+91-9462577065',
+            'phone' => '+91-9672155556',
+            'whatsapp' => '+91-9672155556',
             'email' => 'balajievents19@gmail.com',
             'support_email' => 'balajievents19@gmail.com',
             'address' => 'Shop No.15, Road No.3, Opposite : Jamuna Resort Jhunjhunu (Rajasthan)',
 
             'working_hours' => "Monday – Saturday: 10:00 AM – 7:00 PM\nSunday: By appointment",
             'holiday_text' => 'Closed on major public holidays. Please call ahead to confirm.',
-            'emergency_contact' => '+91-9462577065',
+            'emergency_contact' => '+91-9672155556',
 
             'meta_title' => 'Balaji Royal Events | Wedding & Event Management in Rajasthan',
             'meta_description' => 'Balaji Royal Events provides wedding planning, catering, décor, photography, DJ and entertainment services in Jhunjhunu, Mandawa, and across Rajasthan.',

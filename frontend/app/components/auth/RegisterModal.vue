@@ -91,7 +91,8 @@ const onSubmit = async () => {
     })
     verification.value = res.verification || {}
     if (!res.verification?.sent) {
-      error.value = res.message || 'Unable to send a verification email.'
+      error.value = res.message || 'Unable to send a verification email. Please try resending after a moment.'
+      return
     }
     step.value = 'verify'
     startResendCountdown(res.verification?.resend_after || 60)
@@ -189,12 +190,18 @@ const uiReady = useSwiperAfterHydrate()
             class="flex flex-1 flex-col gap-3"
             @submit.prevent="onSubmit"
           >
+            <label
+              class="sr-only"
+              for="register-name"
+            >Name</label>
             <input
+              id="register-name"
               v-model="form.name"
               type="text"
               required
               autocomplete="name"
               placeholder="Name"
+              aria-label="Name"
               class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
             >
             <p
@@ -204,12 +211,18 @@ const uiReady = useSwiperAfterHydrate()
               {{ fieldErrors.name[0] }}
             </p>
 
+            <label
+              class="sr-only"
+              for="register-email"
+            >Email ID</label>
             <input
+              id="register-email"
               v-model="form.email"
               type="email"
               required
               autocomplete="email"
               placeholder="Email ID"
+              aria-label="Email ID"
               class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
             >
             <p
@@ -219,11 +232,17 @@ const uiReady = useSwiperAfterHydrate()
               {{ fieldErrors.email[0] }}
             </p>
 
+            <label
+              class="sr-only"
+              for="register-username"
+            >Username (optional)</label>
             <input
+              id="register-username"
               v-model="form.username"
               type="text"
               autocomplete="username"
               placeholder="Username (optional)"
+              aria-label="Username (optional)"
               class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
             >
             <p
@@ -233,20 +252,32 @@ const uiReady = useSwiperAfterHydrate()
               {{ fieldErrors.username[0] }}
             </p>
 
+            <label
+              class="sr-only"
+              for="register-password"
+            >Password</label>
             <input
+              id="register-password"
               v-model="form.password"
               type="password"
               required
               autocomplete="new-password"
               placeholder="Password"
+              aria-label="Password"
               class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
             >
+            <label
+              class="sr-only"
+              for="register-password-confirmation"
+            >Confirm Password</label>
             <input
+              id="register-password-confirmation"
               v-model="form.password_confirmation"
               type="password"
               required
               autocomplete="new-password"
               placeholder="Confirm Password"
+              aria-label="Confirm Password"
               class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
             >
             <p
@@ -256,12 +287,18 @@ const uiReady = useSwiperAfterHydrate()
               {{ fieldErrors.password[0] }}
             </p>
 
+            <label
+              class="sr-only"
+              for="register-phone"
+            >Mobile Number</label>
             <input
+              id="register-phone"
               v-model="form.phone"
               type="tel"
               required
               autocomplete="tel"
               placeholder="Mobile Number"
+              aria-label="Mobile Number"
               maxlength="10"
               inputmode="numeric"
               class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
@@ -333,7 +370,12 @@ const uiReady = useSwiperAfterHydrate()
               <strong>{{ verification.masked_email || form.email }}</strong>.
               Enter the 6-digit code from your email.
             </p>
+            <label
+              class="sr-only"
+              for="register-otp"
+            >Verification code</label>
             <input
+              id="register-otp"
               v-model="otp"
               type="text"
               inputmode="numeric"
@@ -341,6 +383,7 @@ const uiReady = useSwiperAfterHydrate()
               required
               autocomplete="one-time-code"
               placeholder="Enter code"
+              aria-label="Verification code"
               class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-center text-lg tracking-[0.4em] outline-none focus:border-brand-500"
             >
             <button

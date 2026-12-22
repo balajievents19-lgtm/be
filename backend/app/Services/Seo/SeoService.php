@@ -10,6 +10,7 @@ use App\Models\Service;
 use App\Models\Setting;
 use App\Support\Brand;
 use App\Support\ContentCache;
+use App\Support\PublicCanonical;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
@@ -44,7 +45,18 @@ class SeoService
             ?: $settings->canonical_url
             ?: config('app.url');
 
-        return rtrim((string) $url, '/');
+        $url = rtrim((string) $url, '/');
+        $host = parse_url($url, PHP_URL_HOST);
+
+        if (is_string($host) && in_array(strtolower($host), [
+            'balajiroyalevents.com',
+            'balajieventjjn.com',
+            'www.balajieventjjn.com',
+        ], true)) {
+            return 'https://www.balajiroyalevents.com';
+        }
+
+        return $url;
     }
 
     public function appUrl(): string
@@ -304,7 +316,7 @@ class SeoService
                 'description' => $post->seo_description ?: $post->excerpt,
                 'keywords' => $post->seo_keywords
                     ?: (is_array($post->tags) ? implode(', ', $post->tags) : null),
-                'canonical' => $post->canonical_url ?: $path,
+                'canonical' => PublicCanonical::official($post->canonical_url, $path, $this->siteUrl()),
                 'image' => $post->imageUrl($post->opengraph_image)
                     ?: $post->imageUrl($post->featured_image),
                 'type' => 'article',

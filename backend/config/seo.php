@@ -46,5 +46,8 @@ return [
         ['path' => '/media', 'changefreq' => 'weekly', 'priority' => '0.6'],
         ['path' => '/privacy-policy', 'changefreq' => 'yearly', 'priority' => '0.3'],
         ['path' => '/terms', 'changefreq' => 'yearly', 'priority' => '0.3'],
+        ['path' => '/careers', 'changefreq' => 'monthly', 'priority' => '0.4'],
+        ['path' => '/vendor', 'changefreq' => 'monthly', 'priority' => '0.4'],
+        ['path' => '/invite', 'changefreq' => 'monthly', 'priority' => '0.3'],
     ],
 ];

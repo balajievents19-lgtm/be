@@ -73,4 +73,9 @@ class GalleryItemResource extends Resource
 
         return $user ? StaffEloquentScope::galleryItems($query, $user) : $query;
     }
+
+    public static function getRecordRouteBindingEloquentQuery(): Builder
+    {
+        return static::getEloquentQuery();
+    }
 }

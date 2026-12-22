@@ -335,4 +335,16 @@ class SeoApiTest extends TestCase
         $this->assertStringContainsString('<loc>http://public.test:3000/about</loc>', $xml);
         $this->assertStringNotContainsString('<loc>http://api.test', $xml);
     }
+
+    public function test_blog_canonical_rejects_offsite_hosts_and_stale_slugs(): void
+    {
+        $this->createBlogPost([
+            'canonical_url' => 'https://balajieventjjn.com/blog/old-slug',
+        ]);
+
+        $this->getJson('/api/seo/resolve?type=blog&slug=season-highlights')
+            ->assertOk()
+            ->assertJsonPath('data.meta.canonical', 'https://frontend.test/blog/season-highlights')
+            ->assertJsonPath('data.meta.open_graph.url', 'https://frontend.test/blog/season-highlights');
+    }
 }

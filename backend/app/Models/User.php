@@ -61,7 +61,14 @@ class User extends Authenticatable implements FilamentUser
             return true;
         }
 
-        // Role-assigned Admin users may enter the panel; module policies still apply.
-        return $this->roles()->exists();
+        // Known staff/admin roles may enter the panel; unknown roles cannot bypass the allowlist.
+        return $this->hasAnyRole([
+            \App\Support\Rbac\AdminModules::ROLE_SUPER_ADMIN,
+            \App\Support\Rbac\AdminModules::ROLE_CONTENT_MANAGER,
+            \App\Support\Rbac\AdminModules::ROLE_LEAD_MANAGER,
+            \App\Support\Rbac\AdminModules::ROLE_NEWSLETTER_MANAGER,
+            \App\Support\Rbac\AdminModules::ROLE_STAFF_MEMBER,
+            ...\App\Support\Rbac\AdminModules::SPECIALIST_ROLES,
+        ]);
     }
 }

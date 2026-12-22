@@ -14,6 +14,13 @@ class NewsletterController extends Controller
     public function store(StoreNewsletterSubscriberRequest $request): JsonResponse
     {
         $email = strtolower((string) $request->validated('email'));
+        $existing = NewsletterSubscriber::query()->where('email', $email)->first();
+
+        if ($existing?->status === NewsletterSubscriberStatus::Unsubscribed) {
+            return response()->json([
+                'message' => 'This email is unsubscribed. Contact Balaji Royal Events if you want to subscribe again.',
+            ], 409);
+        }
 
         $subscriber = NewsletterSubscriber::query()->updateOrCreate(
             ['email' => $email],

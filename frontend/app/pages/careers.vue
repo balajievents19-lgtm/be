@@ -1,18 +1,12 @@
 <script setup lang="ts">
+const seo = usePageSeo({
+  type: 'static',
+  path: '/careers',
+  title: 'Careers',
+  description: 'Join the Balaji Royal Events team planning weddings and celebrations across Rajasthan.'
+})
 const { data: settings } = useSettings()
-const canonical = `${useRequestURL().origin}/careers`
-
-useSeoMeta({
-  title: 'Careers | Balaji Royal Events',
-  description: 'Join the Balaji Royal Events team planning weddings and celebrations across Rajasthan.',
-  ogTitle: 'Careers | Balaji Royal Events',
-  ogUrl: canonical,
-  twitterCard: 'summary_large_image'
-})
-
-useHead({
-  link: [{ rel: 'canonical', href: canonical }]
-})
+await seo
 </script>
 
 <template>

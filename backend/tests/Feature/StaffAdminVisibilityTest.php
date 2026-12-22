@@ -138,7 +138,7 @@ class StaffAdminVisibilityTest extends TestCase
 
         $this->actingAs($amit)
             ->get(StaffPostResource::getUrl('edit', ['record' => $theirs]))
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     public function test_staff_query_only_returns_own_assigned_posts(): void

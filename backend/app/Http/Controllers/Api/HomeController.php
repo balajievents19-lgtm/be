@@ -11,11 +11,13 @@ use App\Models\EventType;
 use App\Models\ExternalMedia;
 use App\Models\Faq;
 use App\Models\GalleryCategory;
+use App\Models\GalleryItem;
 use App\Models\HeroSlide;
 use App\Models\HomepageSection;
 use App\Models\OfficeLocation;
 use App\Models\Service;
 use App\Models\Statistic;
+use App\Models\TeamMember;
 use App\Models\Testimonial;
 use App\Services\Google\GoogleReviewsService;
 use App\Services\WebsiteCmsService;
@@ -268,6 +270,20 @@ class HomeController extends Controller
                 ->ordered()
                 ->get();
 
+            $featuredGallery = GalleryItem::query()
+                ->active()
+                ->homepage()
+                ->withPublicPreview()
+                ->ordered()
+                ->with('category:id,name,slug')
+                ->take(8)
+                ->get();
+
+            $teamMembers = TeamMember::query()
+                ->active()
+                ->ordered()
+                ->get();
+
             return (new HomeResource([
                 'settings' => $settings,
                 'header_navigation' => $this->websiteCmsService->headerNavigation(),
@@ -275,7 +291,7 @@ class HomeController extends Controller
                 'hero' => $hero,
                 'featured_services' => $featuredServices,
                 'events_overview' => $eventsOverview,
-                'featured_gallery' => collect(),
+                'featured_gallery' => $featuredGallery,
                 'gallery_categories' => $galleryCategories,
                 'external_media' => $homepageExternalMedia,
                 'event_types' => $eventTypes,
@@ -286,7 +302,7 @@ class HomeController extends Controller
                 'featured_faqs' => $featuredFaqs,
                 'statistics' => $statistics,
                 'cta_sections' => $ctaSections,
-                'team_members' => collect(),
+                'team_members' => $teamMembers,
                 'office_locations' => $officeLocations,
                 'google_reviews' => $this->googleReviews->publicPayload(),
                 'sections' => HomepageSection::visibilityMap(),

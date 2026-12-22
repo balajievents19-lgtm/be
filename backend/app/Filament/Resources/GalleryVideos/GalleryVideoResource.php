@@ -30,6 +30,11 @@ class GalleryVideoResource extends Resource
 
     protected static bool $shouldRegisterNavigation = false;
 
+    public static function canAccess(): bool
+    {
+        return false;
+    }
+
     protected static ?string $navigationLabel = 'Videos (legacy)';
 
     protected static ?string $modelLabel = 'Video';
@@ -63,6 +68,11 @@ class GalleryVideoResource extends Resource
         $user = Auth::user();
 
         return $user ? StaffEloquentScope::galleryItems($query, $user) : $query;
+    }
+
+    public static function getRecordRouteBindingEloquentQuery(): Builder
+    {
+        return static::getEloquentQuery();
     }
 
     public static function getPages(): array

@@ -4,6 +4,7 @@ namespace App\Services\Seo;
 
 use App\Models\Setting;
 use App\Support\Brand;
+use App\Support\PublicCanonical;
 
 class MetaBuilder
 {
@@ -46,9 +47,20 @@ class MetaBuilder
             null
         ));
 
-        $canonical = $this->absolute(
-            $overrides['canonical'] ?? null
-                ?: ($this->settings->canonical_url ?: $this->siteUrl)
+        $requestedCanonical = $overrides['canonical'] ?? null
+            ?: ($this->settings->canonical_url ?: $this->siteUrl);
+        $canonicalPath = '/';
+        if (is_string($requestedCanonical) && $requestedCanonical !== '') {
+            if (str_starts_with($requestedCanonical, 'http://') || str_starts_with($requestedCanonical, 'https://')) {
+                $canonicalPath = parse_url($requestedCanonical, PHP_URL_PATH) ?: '/';
+            } else {
+                $canonicalPath = $requestedCanonical;
+            }
+        }
+        $canonical = PublicCanonical::official(
+            is_string($requestedCanonical) ? $requestedCanonical : null,
+            $canonicalPath === '' ? '/' : $canonicalPath,
+            $this->siteUrl
         );
 
         $image = $this->absoluteMedia($this->firstFilled(

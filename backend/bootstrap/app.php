@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Required behind Nginx/HTTPS terminators so secure cookies and client IPs work.
         $middleware->trustProxies(
-            at: '*',
+            at: ['127.0.0.1', '::1'],
             headers: Request::HEADER_X_FORWARDED_FOR
                 | Request::HEADER_X_FORWARDED_HOST
                 | Request::HEADER_X_FORWARDED_PORT
@@ -29,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->throttleApi('api');
         $middleware->append(SecurityHeaders::class);
+        $middleware->append(\App\Http\Middleware\RedirectApexHost::class);
         $middleware->web(append: [
             \App\Http\Middleware\AlignAdminAssetOrigin::class,
         ]);

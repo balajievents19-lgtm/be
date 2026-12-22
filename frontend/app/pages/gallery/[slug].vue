@@ -42,7 +42,7 @@ const breadcrumbs = computed(() => [
         class="py-16 text-center text-sm text-[#666]"
         role="alert"
       >
-        This gallery category could not be found.
+        This gallery category could not be loaded. Please try again later.
       </p>
 
       <GalleryCategoryView

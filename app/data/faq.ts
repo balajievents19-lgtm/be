@@ -26,12 +26,12 @@ export const faqItems: FaqItem[] = [
   {
     id: 'faq-1',
     question: 'How can I contact Balaji Royal Events?',
-    answer: 'You can call us at +91-9462577065, +91-8058780290. Email balajievents19@gmail.com.'
+    answer: 'You can call us at +91-9672155556. Email balajievents19@gmail.com.'
   },
   {
     id: 'faq-2',
     question: 'Where is your office located?',
-    answer: 'Shop No.15, Road No.3, Opposite : Jamuna Resort Jhunjhunu (Rajasthan)'
+    answer: 'Jhunjhunu, Rajasthan, India'
   },
   {
     id: 'faq-3',

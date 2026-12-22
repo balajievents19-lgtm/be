@@ -217,7 +217,12 @@ class SettingForm
             TextInput::make('google_search_console_verification')
                 ->label('Google Search Console Verification')
                 ->maxLength(255),
-            TextInput::make('facebook_pixel_id')->label('Facebook Pixel ID')->maxLength(100),
+            TextInput::make('facebook_pixel_id')
+                ->label('Facebook Pixel ID')
+                ->maxLength(100)
+                ->disabled()
+                ->dehydrated(false)
+                ->helperText('Facebook Pixel is not enabled on the public website.'),
         ];
     }
 

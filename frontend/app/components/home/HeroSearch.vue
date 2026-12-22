@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import FormsAppDatePicker from '~/components/forms/AppDatePicker.vue'
 import FormsAppEventTypeSelect from '~/components/forms/AppEventTypeSelect.vue'
 import FormsAppLocationPicker from '~/components/forms/AppLocationPicker.vue'
@@ -41,6 +41,14 @@ const mobileError = ref('')
 const mobileTouched = ref(false)
 const showLoginRequired = ref(false)
 const enquiryAuthBannerReady = useSwiperAfterHydrate()
+
+watch([customer, loaded], () => {
+  if (!customer.value) {
+    return
+  }
+  form.name = customer.value.name || form.name
+  form.mobile = customer.value.phone || form.mobile
+}, { immediate: true })
 
 const enquiryErrorFromApi = (error: unknown): string => {
   const err = error as { data?: { code?: string, message?: string, errors?: Record<string, string[]> }, message?: string }
@@ -100,12 +108,15 @@ const search = async () => {
     return
   }
 
-  if (!form.name.trim()) {
+  const enquiryName = (customer.value.name || form.name).trim()
+  const enquiryMobile = sanitizeIndianMobileDigits(customer.value.phone || form.mobile)
+
+  if (!enquiryName) {
     apiError.value = 'Name and phone are required so we can contact you.'
     return
   }
 
-  if (!isExactTenDigitMobile(form.mobile)) {
+  if (!isExactTenDigitMobile(enquiryMobile)) {
     apiError.value = 'Enter a valid 10-digit Indian mobile number.'
     return
   }
@@ -119,8 +130,8 @@ const search = async () => {
   submitting.value = true
   try {
     await submitContact({
-      name: (customer.value.name || form.name).trim(),
-      mobile: (customer.value.phone || form.mobile).trim(),
+      name: enquiryName,
+      mobile: enquiryMobile,
       email: customer.value.email,
       subject: `Slider inquiry: ${selected.name}`,
       message: [
@@ -139,8 +150,8 @@ const search = async () => {
     })
 
     submitted.value = true
-    form.name = ''
-    form.mobile = ''
+    form.name = customer.value?.name || ''
+    form.mobile = customer.value?.phone || ''
     form.eventTypeId = ''
     form.location = ''
     form.date = ''

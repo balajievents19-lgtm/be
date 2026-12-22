@@ -19,7 +19,7 @@ const postImage = computed(() =>
   post.value?.featured_image || post.value?.thumbnail || ''
 )
 
-if (!post.value && !pending.value) {
+if (!post.value && !pending.value && !failed.value) {
   throw createError({ statusCode: 404, statusMessage: 'Blog post not found' })
 }
 </script>

@@ -190,7 +190,7 @@ export const footerSocialLinks: SocialLink[] = [
 
 export const siteContact = {
   email: 'balajievents19@gmail.com',
-  phoneDisplay: '+91-94625-77065',
-  phoneHref: 'tel:+919462577065',
-  address: 'Golai Mode, Road No.3, Near : J.M Bajaj Bike Agency Jhunjhunu (Rajasthan)'
+  phoneDisplay: '+91-9672155556',
+  phoneHref: 'tel:+919672155556',
+  address: 'Jhunjhunu, Rajasthan, India'
 } as const

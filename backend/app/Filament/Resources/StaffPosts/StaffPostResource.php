@@ -77,7 +77,7 @@ class StaffPostResource extends Resource
 
     public static function getRecordRouteBindingEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery();
+        return static::getEloquentQuery();
     }
 
     /**

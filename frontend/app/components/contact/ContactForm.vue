@@ -131,9 +131,9 @@ const onSubmit = async (event: Event) => {
       website: ''
     })
     submitted.value = true
-    form.name = ''
-    form.mobile = ''
-    form.email = ''
+    form.name = customer.value.name || ''
+    form.mobile = customer.value.phone || ''
+    form.email = customer.value.email || ''
     form.subject = enquiryContext.value?.subject ?? ''
     form.message = ''
     form.website = ''

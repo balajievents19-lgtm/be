@@ -26,7 +26,7 @@ class StaffContentController extends Controller
             'gallery_category_id' => ['required', 'integer', 'exists:gallery_categories,id'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'image' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'string', 'max:255', 'regex:/^(gallery|staff-uploads|media)\/[A-Za-z0-9._\/-]+$/', 'not_regex:/\.\./'],
             'alt_text' => ['nullable', 'string', 'max:255'],
             'seo_title' => ['nullable', 'string', 'max:255'],
             'seo_description' => ['nullable', 'string'],
@@ -147,7 +147,10 @@ class StaffContentController extends Controller
     public function rejectGalleryItem(Request $request, GalleryItem $galleryItem): JsonResponse
     {
         $this->authorize('approve', $galleryItem);
-        ContentModeration::reject($request->user(), $galleryItem, $request->string('notes')->toString() ?: null);
+        $notes = $request->validate([
+            'notes' => ['nullable', 'string', 'max:500'],
+        ])['notes'] ?? null;
+        ContentModeration::reject($request->user(), $galleryItem, filled($notes) ? $notes : null);
         $this->flushContent();
 
         return response()->json(['data' => $galleryItem->fresh()]);
@@ -224,7 +227,10 @@ class StaffContentController extends Controller
     {
         $record = $this->resolve($type, $id);
         $this->authorize('approve', $record);
-        ContentModeration::reject($request->user(), $record, $request->string('notes')->toString() ?: null);
+        $notes = $request->validate([
+            'notes' => ['nullable', 'string', 'max:500'],
+        ])['notes'] ?? null;
+        ContentModeration::reject($request->user(), $record, filled($notes) ? $notes : null);
         $this->flushContent();
 
         return response()->json(['data' => $record->fresh()]);

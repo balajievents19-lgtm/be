@@ -35,7 +35,7 @@ class FaqSeeder extends Seeder
             [
                 'category' => 'General',
                 'question' => 'How can I contact Balaji Royal Events?',
-                'answer' => '<p>You can call us at +91-9462577065. Email balajievents19@gmail.com.</p>',
+                'answer' => '<p>You can call us at +91-9672155556. Email balajievents19@gmail.com.</p>',
                 'homepage' => true,
             ],
             [

@@ -123,9 +123,11 @@ class ContentCache
             Cache::forget($key);
         }
 
-        foreach (['services', 'gallery', 'gallery-category', 'blog', 'faqs'] as $module) {
+        foreach (['services', 'gallery', 'gallery-category', 'blog', 'faqs', 'seo-resolve'] as $module) {
             self::bumpShowEpoch($module);
         }
+
+        self::bumpShowEpoch('seo-resolve');
 
         app(SeoService::class)->clearCache();
     }
@@ -139,6 +141,7 @@ class ContentCache
     {
         Cache::forget(self::HOME);
         Cache::forget(self::SEO_HOME);
+        self::bumpShowEpoch('seo-resolve');
 
         foreach ($keys as $key) {
             Cache::forget($key);

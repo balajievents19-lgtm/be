@@ -18,13 +18,13 @@ export const contactBoxes: ContactBox[] = [
     icon: 'icon-phone',
     type: 'phones',
     phones: [
-      { label: '+91-9462577065', href: 'tel:+919462577065' }
+      { label: '+91-9672155556', href: 'tel:+919672155556' }
     ]
   },
   {
     icon: 'icon-location-1',
     type: 'address',
-    address: 'Shop No.15, Road No.3, Opposite : Jamuna Resort Jhunjhunu (Rajasthan)'
+    address: 'Jhunjhunu, Rajasthan, India'
   },
   {
     icon: 'icon-message',
@@ -37,7 +37,7 @@ export const contactBoxes: ContactBox[] = [
       },
       {
         label: 'Website - ',
-        text: 'Balajievent.net',
+        text: 'www.balajiroyalevents.com',
         href: '/'
       }
     ]

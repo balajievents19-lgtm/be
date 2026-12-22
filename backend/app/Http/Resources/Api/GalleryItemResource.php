@@ -36,7 +36,7 @@ class GalleryItemResource extends JsonResource
             // Backward-compatible keys: both are safe public previews (not downloadable originals).
             'image' => $this->imageUrl($previewPath) ?: ($embed['poster_url'] ?? null),
             'thumbnail' => $this->imageUrl($this->thumbnail ?: $previewPath) ?: ($embed['poster_url'] ?? null),
-            'alt_text' => Brand::rewrite($this->alt_text),
+            'alt_text' => Brand::rewrite($this->alt_text ?: $this->title),
             'caption' => Brand::rewrite($this->caption),
             'youtube_url' => null,
             'vimeo_url' => $this->vimeo_url,
