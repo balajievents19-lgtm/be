@@ -18,7 +18,6 @@ const pageKey = (fullPath: string): string => fullPath.split('#')[0] || '/'
 export default defineNuxtPlugin(() => {
   const { data: settings } = useSettings()
   const route = useRoute()
-  const router = useRouter()
 
   const measurementId = computed(() => normalizeGaMeasurementId(settings.value?.seo?.google_analytics_id))
 
@@ -90,13 +89,8 @@ export default defineNuxtPlugin(() => {
     if (!id) {
       return
     }
+    // Initial load only. GA4 enhanced measurement records later history changes,
+    // so a second manual page_view here would duplicate client-side navigations.
     trackPage(route.fullPath, route.path)
   }, { immediate: true })
-
-  router.afterEach((to, from) => {
-    if (pageKey(to.fullPath) === pageKey(from.fullPath)) {
-      return
-    }
-    trackPage(to.fullPath, to.path)
-  })
 })
