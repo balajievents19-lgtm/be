@@ -32,7 +32,13 @@ export default defineNuxtConfig({
         lang: 'en'
       },
       charset: 'utf-8',
-      viewport: 'width=device-width, initial-scale=1'
+      viewport: 'width=device-width, initial-scale=1',
+      meta: [
+        {
+          name: 'description',
+          content: 'Balaji Royal Events provides wedding planning, tent house, catering, décor, photography, DJ and entertainment services in Jhunjhunu, Mandawa, and across Rajasthan.'
+        }
+      ]
     }
   },
 

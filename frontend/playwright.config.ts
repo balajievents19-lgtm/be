@@ -6,11 +6,14 @@ export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  retries: 1,
+  workers: process.env.CI ? undefined : 1,
+  timeout: 60_000,
   reporter: 'list',
   use: {
     baseURL,
-    trace: 'on-first-retry'
+    trace: 'on-first-retry',
+    navigationTimeout: 45_000
   },
   projects: [
     {

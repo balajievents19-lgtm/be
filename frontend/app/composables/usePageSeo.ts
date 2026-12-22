@@ -1,4 +1,5 @@
 import { absolutizeSeoMediaUrls, toAbsoluteSeoMediaUrl } from '~/utils/publicMediaUrl'
+import { resolvedSeoDescription } from '~/utils/seoFallback'
 
 export interface SeoMetaPayload {
   title?: string | null
@@ -100,10 +101,10 @@ export const usePageSeo = async (options: UsePageSeoOptions) => {
   // Register BEFORE fetch — Nuxt 4 loses instance context after async resume.
   useSeoMeta({
     title: () => meta.value.title || 'Balaji Royal Events',
-    description: () => meta.value.description || undefined,
+    description: () => resolvedSeoDescription(meta.value.description, options.description),
     robots: () => meta.value.robots || undefined,
     ogTitle: () => meta.value.open_graph?.title || meta.value.title || undefined,
-    ogDescription: () => meta.value.open_graph?.description || meta.value.description || undefined,
+    ogDescription: () => resolvedSeoDescription(meta.value.open_graph?.description || meta.value.description, options.description),
     ogUrl: () => meta.value.open_graph?.url || meta.value.canonical || undefined,
     ogType: () => {
       const type = meta.value.open_graph?.type
@@ -121,7 +122,7 @@ export const usePageSeo = async (options: UsePageSeoOptions) => {
         : 'summary_large_image'
     },
     twitterTitle: () => meta.value.twitter?.title || meta.value.title || undefined,
-    twitterDescription: () => meta.value.twitter?.description || meta.value.description || undefined,
+    twitterDescription: () => resolvedSeoDescription(meta.value.twitter?.description || meta.value.description, options.description),
     twitterImage: () => {
       const image = meta.value.twitter?.image || meta.value.image || undefined
       return image ? toAbsoluteSeoMediaUrl(image, seoOrigin.value) : undefined
@@ -166,16 +167,33 @@ export const usePageSeo = async (options: UsePageSeoOptions) => {
     query.description = options.description
   }
 
+  const resolveSeo = async (): Promise<SeoResolvePayload> => {
+    const response = await laravelFetch<SeoResolveApiResponse>(`${base}/seo/resolve`, { query })
+    return response.data ?? emptyPayload()
+  }
+
   const asyncData = await useAsyncData(
     cacheKey,
     async () => {
       try {
-        const response = await laravelFetch<SeoResolveApiResponse>(`${base}/seo/resolve`, { query })
+        const payload = await resolveSeo()
         failed.value = false
-        return response.data ?? emptyPayload()
+        return payload
       } catch {
-        failed.value = true
-        return emptyPayload()
+        try {
+          const payload = await resolveSeo()
+          failed.value = false
+          return payload
+        } catch {
+          try {
+            const website = await laravelFetch<SeoResolveApiResponse>(`${base}/seo`)
+            failed.value = true
+            return website.data ?? emptyPayload()
+          } catch {
+            failed.value = true
+            return emptyPayload()
+          }
+        }
       }
     },
     {

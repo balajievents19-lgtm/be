@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Minimal production security headers.
- * Intentionally avoids CSP so Nuxt, Filament, Livewire, fonts, maps, and WhatsApp keep working.
+ * CSP is sent as Report-Only until public, admin, Maps, and GA traffic is verified.
  */
 class SecurityHeaders
 {

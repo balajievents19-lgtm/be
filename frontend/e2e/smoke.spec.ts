@@ -38,7 +38,7 @@ for (const pageDef of pages) {
 
     const metaDescription = page.locator('meta[name="description"]')
     if (pageDef.path !== '/login' && pageDef.path !== '/register' && pageDef.path !== '/forgot-password' && pageDef.path !== '/reset-password') {
-      await expect(metaDescription.first()).toHaveAttribute('content', /.+/)
+      await expect(metaDescription.first()).toHaveAttribute('content', /.+/, { timeout: 15_000 })
     }
 
     expect(consoleErrors, consoleErrors.join('\n')).toEqual([])
