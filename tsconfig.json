@@ -1,10 +1,17 @@
 {
-  // https://nuxt.com/docs/guide/concepts/typescript
-  "files": [],
-  "references": [
-    { "path": "./.nuxt/tsconfig.app.json" },
-    { "path": "./.nuxt/tsconfig.server.json" },
-    { "path": "./.nuxt/tsconfig.shared.json" },
-    { "path": "./.nuxt/tsconfig.node.json" }
+  // The production Nuxt app lives in frontend/. This root file must not use
+  // Nuxt solution-style references to /.nuxt, because those generated files
+  // are gitignored and a clean CI/VPS checkout does not contain them.
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true
+  },
+  "exclude": [
+    "frontend",
+    "backend",
+    "mobile",
+    "node_modules",
+    ".nuxt",
+    ".output"
   ]
 }
