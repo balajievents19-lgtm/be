@@ -65,10 +65,46 @@ if [[ "$(id -un)" == "root" ]] && ! command -v cwebp >/dev/null 2>&1; then
   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq webp libwebp-tools || log "cwebp package install skipped"
 fi
 
-log "Laravel composer + migrate + caches"
+log "Laravel composer + backup + migrate + caches"
 cd "$APP_ROOT/backend"
 as_app /usr/bin/composer install --no-dev --optimize-autoloader --no-interaction
 as_app /usr/bin/php artisan optimize:clear
+
+BACKUP_ROOT="/var/www/balajiroyalevents/backups"
+BACKUP_STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir -p "$BACKUP_ROOT"
+if [[ "$(id -un)" == "root" ]]; then
+  chown "$APP_USER:$APP_USER" "$BACKUP_ROOT"
+fi
+as_app php -r '
+$envFile = "/var/www/balajiroyalevents/current/backend/.env";
+$backup = $argv[1];
+$env = [];
+foreach (file($envFile, FILE_IGNORE_NEW_LINES) as $line) {
+    $line = trim($line);
+    if ($line === "" || str_starts_with($line, "#") || ! str_contains($line, "=")) {
+        continue;
+    }
+    [$key, $value] = explode("=", $line, 2);
+    $env[$key] = trim($value, "\"'\''");
+}
+$cmd = sprintf(
+    "mysqldump --single-transaction --routines --triggers -h%s -P%s -u%s %s > %s",
+    escapeshellarg($env["DB_HOST"] ?? "127.0.0.1"),
+    escapeshellarg($env["DB_PORT"] ?? "3306"),
+    escapeshellarg($env["DB_USERNAME"] ?? ""),
+    escapeshellarg($env["DB_DATABASE"] ?? ""),
+    escapeshellarg($backup)
+);
+putenv("MYSQL_PWD=".($env["DB_PASSWORD"] ?? ""));
+passthru($cmd, $code);
+exit($code);
+' "$BACKUP_ROOT/db-${BACKUP_STAMP}.sql"
+[[ -s "$BACKUP_ROOT/db-${BACKUP_STAMP}.sql" ]] || die "database backup failed or was empty"
+tar -czf "$BACKUP_ROOT/media-${BACKUP_STAMP}.tgz" -C "$APP_ROOT/backend/storage/app" .
+[[ -s "$BACKUP_ROOT/media-${BACKUP_STAMP}.tgz" ]] || die "media backup failed or was empty"
+log "BACKUP_OK stamp=${BACKUP_STAMP} db_bytes=$(wc -c < "$BACKUP_ROOT/db-${BACKUP_STAMP}.sql") media_bytes=$(wc -c < "$BACKUP_ROOT/media-${BACKUP_STAMP}.tgz")"
+
 as_app /usr/bin/php artisan migrate --force
 as_app /usr/bin/php artisan db:seed --class=RBACSeeder --force
 # Image protection: do not expose storage/app/public through a web symlink.
@@ -130,6 +166,15 @@ API_CODE="$(curl -sS -o "$API_FILE" -w '%{http_code}' "${PUBLIC_HTTPS}/api/home"
 
 HOME_CODE="$(curl -sS -o "$HOME_FILE" -w '%{http_code}' "${PUBLIC_HTTPS}/")"
 [[ "$HOME_CODE" == "200" ]] || die "homepage via Nginx returned ${HOME_CODE}"
+
+ROOM_CODE="$(curl -sS -o /dev/null -w '%{http_code}' "${PUBLIC_HTTPS}/api/room-events")"
+[[ "$ROOM_CODE" == "401" ]] || die "unauthenticated /api/room-events returned ${ROOM_CODE}, expected 401"
+
+SITEMAP_CODE="$(curl -sS -o /dev/null -w '%{http_code}' "${PUBLIC_HTTPS}/sitemap.xml")"
+[[ "$SITEMAP_CODE" == "200" ]] || die "sitemap.xml returned ${SITEMAP_CODE}"
+
+ROBOTS_CODE="$(curl -sS -o /dev/null -w '%{http_code}' "${PUBLIC_HTTPS}/robots.txt")"
+[[ "$ROBOTS_CODE" == "200" ]] || die "robots.txt returned ${ROBOTS_CODE}"
 
 if grep -Eq 'https?://(127\.0\.0\.1|localhost):8000/storage/' "$HOME_FILE" "$API_FILE"; then
   die "production HTML/API still points CMS images at loopback :8000"

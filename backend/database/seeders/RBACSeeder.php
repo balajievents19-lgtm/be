@@ -31,6 +31,8 @@ class RBACSeeder extends Seeder
         $contentManager = $this->role(AdminModules::ROLE_CONTENT_MANAGER);
         $leadManager = $this->role(AdminModules::ROLE_LEAD_MANAGER);
         $newsletterManager = $this->role(AdminModules::ROLE_NEWSLETTER_MANAGER);
+        $roomManager = $this->role(AdminModules::ROLE_ROOM_ALLOCATION_MANAGER);
+        $roomReception = $this->role(AdminModules::ROLE_ROOM_RECEPTION);
 
         // DatabaseSeeder uses WithoutModelEvents, so Spatie's saved/deleted cache
         // listeners never run. Reload after writes so syncPermissions does not
@@ -48,6 +50,14 @@ class RBACSeeder extends Seeder
         ));
         $newsletterManager->syncPermissions($this->resolvePermissions(
             AdminModules::newsletterManagerPermissions(),
+            $permissionsByName
+        ));
+        $roomManager->syncPermissions($this->resolvePermissions(
+            AdminModules::roomAllocationManagerPermissions(),
+            $permissionsByName
+        ));
+        $roomReception->syncPermissions($this->resolvePermissions(
+            AdminModules::roomReceptionPermissions(),
             $permissionsByName
         ));
 

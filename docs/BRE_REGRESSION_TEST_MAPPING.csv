@@ -1,0 +1,36 @@
+Finding ID,Test file,Test name,Verification procedure,CI status
+ULT-SEO-001,backend/tests/Feature/Regression/AuditFindingRegressionTest.php,test_ult_seo_001_website_and_homepage_seo_payloads_stay_separate,Call /api/seo then /api/seo/resolve?type=home in both orders and confirm titles stay distinct.,Laravel tests in ci.yml and deploy-production.yml
+ULT-SEO-002,frontend/e2e/smoke.spec.ts,detail /blog/* and /faq/* has one h1,Open blog and FAQ detail pages and assert one h1.,Playwright local; live HTML recheck after deploy
+ULT-SEO-003,frontend/e2e/smoke.spec.ts,trailing slash redirects to the canonical path,Request /about/?utm=1 with maxRedirects 0 and confirm 301 to /about?utm=1.,Playwright local; live header recheck after deploy
+ULT-SEO-004,docs/BRE_REMEDIATION_FINAL_REGISTER.csv,curl apex redirect chain,curl -I http://balajiroyalevents.com/ and confirm the final URL is https://www.balajiroyalevents.com/. Nginx one-hop change remains external.,Manual live check; Nginx change not in CI
+ULT-CNT-001,backend/tests/Feature/Regression/AuditFindingRegressionTest.php,test_ult_cnt_001_public_address_falls_back_to_city_when_streets_conflict,PublicNap::publicAddress with two streets returns Jhunjhunu Rajasthan India.,Laravel tests in CI
+ULT-CNT-002,backend/tests/Feature/Regression/AuditFindingRegressionTest.php,test_ult_cnt_002_generic_social_urls_are_not_published,Sanitize generic Instagram homepage to null and confirm /api/settings social.instagram is null.,Laravel tests in CI
+ULT-CNT-003,backend/tests/Feature/Api/GoogleReviewsApiTest.php,google reviews payload,Confirm rating and count remain and empty review texts are not invented.,Laravel tests in CI
+ULT-CNT-004,backend/tests/Feature/Regression/AuditFindingRegressionTest.php,test_ult_cnt_004_inconsistent_package_prices_are_enquiry_only,PackagePrice rejects mismatched label and amount and publishes Enquire for Pricing.,Laravel tests in CI
+ULT-CNT-005,backend/tests/Feature/Api/ServicePackageApiTest.php,unpublished package price,Public package API uses Enquire for Pricing when amount is missing.,Laravel tests in CI
+ULT-CNT-006,frontend/e2e/smoke.spec.ts,detail /gallery/sfx-effects-entry has one h1,Open an empty gallery category and confirm the page still renders.,Playwright local; live Coming Soon recheck
+ULT-CNT-007,frontend/e2e/smoke.spec.ts,smoke /about renders,About page renders with one h1 when the founder photo is absent.,Playwright local
+ULT-CNT-008,backend/tests/Feature/Api/HomeApiTest.php,homepage statistics unpublished unless verified,/api/home statistics stays empty while PUBLIC_STATISTICS_VERIFIED is false.,Laravel tests in CI
+ULT-CNT-009,frontend/e2e/smoke.spec.ts,smoke /about renders,About page remains text-led when about.image is null.,Playwright local
+ULT-CNT-010,backend/app/Http/Resources/Api/GalleryItemResource.php,gallery title prefix strip,Public gallery API strips a leading Title: label.,Laravel feature coverage plus live API recheck
+ULT-CNT-011,backend/tests/Feature/Regression/AuditFindingRegressionTest.php,test_ult_cnt_011_unconfirmed_jaipur_claim_is_rewritten,Brand rewrite removes the unconfirmed Jaipur service-area phrase.,Laravel tests in CI
+ULT-CNT-012,backend/app/Http/Resources/Api/GalleryCategoryResource.php,category comma spacing,Public category API inserts a space after commas.,Live category HTML recheck
+ULT-A11Y-001,frontend/e2e/smoke.spec.ts,reset password fields have accessible labels,getByLabel exact checks for Email Reset token New password Confirm new password.,Playwright local
+ULT-A11Y-002,frontend/app/pages/account.vue,account security labels,Source labels remain on password mobile and email change fields.,Source review; logged-in live session optional
+ULT-A11Y-003,frontend/e2e/smoke.spec.ts,homepage canonical and skip link stay present,Skip link is attached and packages skip-link classes stay aligned.,Playwright local
+ULT-FE-001,frontend/tests/unit/faqPreviewState.test.ts,homepage FAQ failure state,Failure copy remains reachable when the FAQ list is empty.,Frontend unit tests in CI
+ULT-FE-002,frontend/app/components/layout/WhatsAppFloat.vue,WhatsApp float clearance,Mobile float stays clear of the hero Select Date control.,Live 320px recheck after deploy
+ULT-FE-003,frontend/app/components/home/HeroSearch.vue,Mobile number placeholder,Placeholder remains Mobile number.,Live 320px recheck after deploy
+ULT-FE-004,frontend/app/components/layout/AppTopBar.vue,compact Vendor and Invite labels,Top bar stays on one line under 400px.,Live 320px recheck after deploy
+ULT-SEC-001,backend/tests/Feature/Regression/AuditFindingRegressionTest.php,test_ult_sec_001_csp_stays_report_only,CSP Report-Only is present and enforcing CSP is absent.,Laravel tests in CI
+ULT-SEC-002,backend/app/Support/Captcha.php,captcha remains disabled without keys,Captcha stays off until Turnstile keys are supplied.,Source review
+ULT-SEC-003,frontend/app/plugins/google-analytics.client.ts,DNT/GPC gate,Analytics plugins honor Do Not Track and Global Privacy Control.,Frontend unit tests in CI
+ULT-PERF-001,docs/BRE_REMEDIATION_FINAL_REPORT.md,live HTML timings,Record live HTML timings after deploy. Do not invent Lighthouse scores.,Manual live check
+ULT-AN-001,backend/tests/Feature/Regression/AuditFindingRegressionTest.php,test_ult_an_001_settings_can_publish_the_configured_ga4_id,/api/settings publishes G-Z7BBNY3S93. GA4 account processing remains external.,Laravel tests in CI
+ULT-ADM-001,backend/tests/Feature/RoomAllocation/RoomAllocationModuleTest.php,authorization tests,Unauthenticated and content-manager users cannot read room events. Live Filament CRUD remains owner-access pending.,Laravel tests in CI
+ULT-QA-001,frontend/e2e/smoke.spec.ts,blog listing and contact keep one h1 and a meta description,Serial Playwright with retries 0 against the rebuilt preview. Previously flaky /blog /contact and Alsisar detail stay asserted.,Playwright local; retries disabled
+ULT-INFRA-001,deploy/deploy.sh,BACKUP_OK and health checks,Deploy writes a timestamped DB and media backup then checks /up homepage sitemap robots and room-events 401.,Deploy workflow after CI
+ULT-INFRA-002,backend/PRODUCTION_CHECKLIST.md,checklist review,Checklist documents protected media backup rollback and room-events 401.,Doc review
+ULT-WIP-001,backend/tests/Feature/RoomAllocation/RoomAllocationModuleTest.php,test_unauthenticated_room_events_api_is_not_public,Unauthenticated /api/room-events returns 401. Guest import allocation capacity stay and permissions are covered in the same suite.,Laravel tests in CI; live 401 after deploy
+ULT-CQ-001,frontend production build,unused home.ts removed,Grep confirms frontend/app/data/home.ts is absent and the production build succeeds.,Frontend build in CI
+BRE-SEO-003,live homepage HTML,google-site-verification token,Homepage keeps the Search Console verification token. Account processing remains external.,Live HTML recheck

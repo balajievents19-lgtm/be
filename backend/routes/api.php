@@ -75,6 +75,31 @@ Route::middleware('auth')->prefix('admin/analytics')->group(function (): void {
     Route::get('/sessions/{analyticsSession}', [AdminAnalyticsController::class, 'session'])->name('api.admin.analytics.session');
 });
 
+Route::middleware('auth')->prefix('room-events')->group(function (): void {
+    Route::get('/', [\App\Http\Controllers\Api\RoomEventController::class, 'index'])->name('api.room-events.index');
+    Route::post('/', [\App\Http\Controllers\Api\RoomEventController::class, 'store'])->name('api.room-events.store');
+    Route::get('/hotels', [\App\Http\Controllers\Api\RoomEventController::class, 'hotels'])->name('api.room-events.hotels.index');
+    Route::post('/hotels', [\App\Http\Controllers\Api\RoomEventController::class, 'storeHotel'])->name('api.room-events.hotels.store');
+    Route::get('/hotels/{roomHotel}/rooms', [\App\Http\Controllers\Api\RoomEventController::class, 'rooms'])->name('api.room-events.hotels.rooms.index');
+    Route::post('/hotels/{roomHotel}/rooms', [\App\Http\Controllers\Api\RoomEventController::class, 'storeRoom'])->name('api.room-events.hotels.rooms.store');
+    Route::put('/guests/{roomEventGuest}', [\App\Http\Controllers\Api\RoomEventController::class, 'updateGuest'])->name('api.room-events.guests.update');
+    Route::post('/guests/{roomEventGuest}/allocate', [\App\Http\Controllers\Api\RoomEventController::class, 'allocate'])->name('api.room-events.guests.allocate');
+    Route::post('/guests/{roomEventGuest}/check-in', [\App\Http\Controllers\Api\RoomEventController::class, 'checkIn'])->name('api.room-events.guests.check-in');
+    Route::post('/guests/{roomEventGuest}/check-out', [\App\Http\Controllers\Api\RoomEventController::class, 'checkOut'])->name('api.room-events.guests.check-out');
+    Route::post('/guests/{roomEventGuest}/id-proof', [\App\Http\Controllers\Api\RoomEventController::class, 'uploadIdProof'])->name('api.room-events.guests.id-proof.store');
+    Route::get('/guests/{roomEventGuest}/id-proof', [\App\Http\Controllers\Api\RoomEventController::class, 'downloadIdProof'])->name('api.room-events.guests.id-proof.show');
+    Route::get('/guests/{roomEventGuest}/whatsapp-id-reminder', [\App\Http\Controllers\Api\RoomEventController::class, 'whatsappIdReminder'])->name('api.room-events.guests.whatsapp-id-reminder');
+    Route::get('/guests/{roomEventGuest}/whatsapp-check-in', [\App\Http\Controllers\Api\RoomEventController::class, 'whatsappCheckIn'])->name('api.room-events.guests.whatsapp-check-in');
+    Route::get('/allocations/{roomAllocation}/whatsapp', [\App\Http\Controllers\Api\RoomEventController::class, 'whatsapp'])->name('api.room-events.allocations.whatsapp');
+    Route::get('/{roomEvent}', [\App\Http\Controllers\Api\RoomEventController::class, 'show'])->whereNumber('roomEvent')->name('api.room-events.show');
+    Route::get('/{roomEvent}/guests', [\App\Http\Controllers\Api\RoomEventController::class, 'guests'])->whereNumber('roomEvent')->name('api.room-events.guests.index');
+    Route::post('/{roomEvent}/guests', [\App\Http\Controllers\Api\RoomEventController::class, 'storeGuest'])->whereNumber('roomEvent')->name('api.room-events.guests.store');
+    Route::post('/{roomEvent}/guests/import', [\App\Http\Controllers\Api\RoomEventController::class, 'importGuests'])->whereNumber('roomEvent')->name('api.room-events.guests.import');
+    Route::get('/{roomEvent}/guests/export', [\App\Http\Controllers\Api\RoomEventController::class, 'exportGuests'])->whereNumber('roomEvent')->name('api.room-events.guests.export');
+    Route::get('/{roomEvent}/allocations/export', [\App\Http\Controllers\Api\RoomEventController::class, 'exportAllocations'])->whereNumber('roomEvent')->name('api.room-events.allocations.export');
+    Route::post('/{roomEvent}/auto-allocate', [\App\Http\Controllers\Api\RoomEventController::class, 'autoAllocate'])->whereNumber('roomEvent')->name('api.room-events.auto-allocate');
+});
+
 Route::middleware('auth')->prefix('staff-content')->group(function (): void {
     Route::post('/gallery-items', [\App\Http\Controllers\StaffContentController::class, 'storeGalleryItem']);
     Route::put('/gallery-items/{galleryItem}', [\App\Http\Controllers\StaffContentController::class, 'updateGalleryItem']);

@@ -57,6 +57,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Analytics')
                     ->icon(Heroicon::OutlinedChartBar)
                     ->collapsed(false),
+                NavigationGroup::make('Operations')->collapsed(false),
             ])
             ->discoverClusters(in: app_path('Filament/Clusters'), for: 'App\\Filament\\Clusters')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')

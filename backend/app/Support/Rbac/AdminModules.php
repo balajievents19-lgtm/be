@@ -16,6 +16,10 @@ final class AdminModules
 
     public const ROLE_STAFF_MEMBER = 'Staff Member';
 
+    public const ROLE_ROOM_ALLOCATION_MANAGER = 'Room Allocation Manager';
+
+    public const ROLE_ROOM_RECEPTION = 'Room Reception';
+
     /**
      * Specialist identities. Permissions are assigned per user via Content Access, not role name.
      *
@@ -93,6 +97,13 @@ final class AdminModules
     /**
      * @var list<string>
      */
+    public const OPERATIONS = [
+        'room_allocation',
+    ];
+
+    /**
+     * @var list<string>
+     */
     public const ACTIONS = [
         'view',
         'create',
@@ -105,7 +116,7 @@ final class AdminModules
      */
     public static function allModules(): array
     {
-        return [...self::WEBSITE, ...self::CRM, ...self::USERS, ...self::ANALYTICS];
+        return [...self::WEBSITE, ...self::CRM, ...self::USERS, ...self::ANALYTICS, ...self::OPERATIONS];
     }
 
     /**
@@ -177,6 +188,30 @@ final class AdminModules
             'newsletter.view',
             'newsletter.create',
             'newsletter.update',
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function roomAllocationManagerPermissions(): array
+    {
+        return [
+            'room_allocation.view',
+            'room_allocation.create',
+            'room_allocation.update',
+            'room_allocation.delete',
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function roomReceptionPermissions(): array
+    {
+        return [
+            'room_allocation.view',
+            'room_allocation.update',
         ];
     }
 

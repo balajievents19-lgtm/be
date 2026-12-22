@@ -71,6 +71,44 @@ test('trailing slash redirects to the canonical path', async ({ request }) => {
   expect(response.headers().location || '').toMatch(/\/about\?utm=1$/)
 })
 
+test('room allocation API is not publicly readable', async ({ request }) => {
+  const apiBase = process.env.PLAYWRIGHT_API_BASE || 'http://127.0.0.1:8000'
+  const response = await request.get(`${apiBase}/api/room-events`)
+  expect([401, 403]).toContain(response.status())
+})
+
+test('homepage canonical and skip link stay present', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /https?:\/\/.+/)
+  await expect(page.getByRole('link', { name: /skip to main content/i })).toBeAttached()
+})
+
+test('sitemap and robots stay reachable', async ({ request }) => {
+  const sitemap = await request.get('/sitemap.xml')
+  expect(sitemap.ok()).toBeTruthy()
+  const robots = await request.get('/robots.txt')
+  expect(robots.ok()).toBeTruthy()
+  expect(await robots.text()).toMatch(/sitemap/i)
+})
+
+test('packages page keeps enquiry workflow', async ({ page }) => {
+  await page.goto('/packages')
+  await expect(page.locator('h1')).toHaveCount(1)
+  await expect(page.getByRole('link', { name: /enquire/i }).first()).toBeVisible()
+})
+
+test('blog listing keeps one h1 and a meta description', async ({ page }) => {
+  await page.goto('/blog', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('h1')).toHaveCount(1)
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/, { timeout: 15_000 })
+})
+
+test('contact page keeps one h1 and a meta description', async ({ page }) => {
+  await page.goto('/contact', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('h1')).toHaveCount(1)
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/, { timeout: 15_000 })
+})
+
 const detailPages = [
   '/services/wedding-planning',
   '/gallery/wedding_planner',

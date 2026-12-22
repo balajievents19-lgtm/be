@@ -80,7 +80,7 @@ After a content or SEO change, confirm `/api/seo` and `/api/seo/resolve?type=hom
 - [ ] `sitemap.xml` + `robots.txt` reachable
 - [ ] Trailing-slash URLs 301 to the non-slash canonical path
 - [ ] Mobile viewport check on homepage + contact
-- [ ] `/api/room-events` remains unavailable until Room Allocation is separately approved
+- [ ] Unauthenticated `/api/room-events` returns 401. Staff use `/admin/room-allocation`.
 
 ## Verification commands
 
@@ -90,6 +90,7 @@ curl -sS https://www.balajiroyalevents.com/api/seo
 curl -sS "https://www.balajiroyalevents.com/api/seo/resolve?type=home"
 curl -I https://www.balajiroyalevents.com/about/
 curl -I https://www.balajiroyalevents.com/api/room-events
+# Unauthenticated room-events must return 401. Authenticated staff use /admin/room-allocation.
 ```
 
 ## Rollback
@@ -97,8 +98,9 @@ curl -I https://www.balajiroyalevents.com/api/room-events
 1. Keep the previous release directory or Git SHA.
 2. Restore that SHA on the server.
 3. Re-run `deploy/deploy.sh` without editing Nginx, DNS, or SSL.
-4. Confirm `/up`, homepage, and `/api/home`.
-5. Do not restore by wiping the production database.
+4. Confirm `/up`, homepage, `/api/home`, and unauthenticated `/api/room-events` = 401.
+5. If a release must be reversed, restore the previous Git SHA and re-run `deploy/deploy.sh`. Database dumps are in `/var/www/balajiroyalevents/backups`.
+6. Do not restore by wiping the production database.
 
 ## Ops
 
