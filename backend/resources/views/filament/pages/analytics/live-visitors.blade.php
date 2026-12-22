@@ -1,81 +1,82 @@
 <x-filament-panels::page>
-    <div wire:poll.10s class="space-y-6">
-        <p class="text-sm text-gray-500">
+    <div wire:poll.10s>
+        <p class="fi-section-header-description" style="margin-bottom: 1.25rem;">
             First-party anonymous analytics. Google Analytics 4 remains a separate data source and is not mixed into these figures.
             Visitors are marked offline after 60 seconds without a heartbeat.
         </p>
 
         @php($summary = $this->getSummary())
-        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
-                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Active Visitors Now</p>
-                <p class="mt-2 text-3xl font-semibold">{{ $summary['active_visitors'] }}</p>
-            </div>
-            <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
-                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Unique Visitors Today</p>
-                <p class="mt-2 text-3xl font-semibold">{{ $summary['unique_visitors_today'] }}</p>
-            </div>
-            <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
-                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Page Views Today</p>
-                <p class="mt-2 text-3xl font-semibold">{{ $summary['page_views_today'] }}</p>
-            </div>
-            <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-gray-900">
-                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Average Session Duration</p>
-                <p class="mt-2 text-3xl font-semibold">{{ $this->formatDuration((int) $summary['average_session_seconds']) }}</p>
-            </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+            <x-filament::section>
+                <x-slot name="heading">Active Visitors Now</x-slot>
+                <p style="font-size: 1.875rem; font-weight: 600; margin: 0;">{{ $summary['active_visitors'] }}</p>
+            </x-filament::section>
+            <x-filament::section>
+                <x-slot name="heading">Unique Visitors Today</x-slot>
+                <p style="font-size: 1.875rem; font-weight: 600; margin: 0;">{{ $summary['unique_visitors_today'] }}</p>
+            </x-filament::section>
+            <x-filament::section>
+                <x-slot name="heading">Page Views Today</x-slot>
+                <p style="font-size: 1.875rem; font-weight: 600; margin: 0;">{{ $summary['page_views_today'] }}</p>
+            </x-filament::section>
+            <x-filament::section>
+                <x-slot name="heading">Average Session Duration</x-slot>
+                <p style="font-size: 1.875rem; font-weight: 600; margin: 0;">{{ $this->formatDuration((int) $summary['average_session_seconds']) }}</p>
+            </x-filament::section>
         </div>
 
-        <div class="overflow-hidden rounded-xl border border-gray-200 dark:border-white/10">
-            {{ $this->table }}
-        </div>
+        {{ $this->table }}
 
         @php($details = $this->getSelectedSession())
         @if ($details)
-            <div class="rounded-xl border border-gray-200 bg-white p-5 dark:border-white/10 dark:bg-gray-900">
-                <div class="mb-4 flex items-center justify-between gap-3">
-                    <h2 class="text-lg font-semibold">Visitor details</h2>
-                    <x-filament::button size="sm" color="gray" wire:click="$set('selectedSessionId', null)">Close</x-filament::button>
-                </div>
-                <dl class="grid gap-3 text-sm md:grid-cols-2">
-                    <div><dt class="text-gray-500">Anonymous Visitor ID</dt><dd class="font-medium">{{ $details['visitor_uuid'] }}</dd></div>
-                    <div><dt class="text-gray-500">Status</dt><dd class="font-medium">{{ $details['online'] ? 'Online' : 'Offline' }}</dd></div>
-                    <div><dt class="text-gray-500">Device / Browser / OS</dt><dd class="font-medium">{{ $details['device_type'] }} · {{ $details['browser'] }} · {{ $details['operating_system'] }}</dd></div>
-                    <div><dt class="text-gray-500">Approximate Location</dt><dd class="font-medium">{{ $details['location'] }}</dd></div>
-                    <div><dt class="text-gray-500">Referrer source</dt><dd class="font-medium">{{ $details['referrer_domain'] }}</dd></div>
-                    <div><dt class="text-gray-500">Session duration</dt><dd class="font-medium">{{ $this->formatDuration((int) $details['duration_seconds']) }}</dd></div>
-                    <div><dt class="text-gray-500">Session start</dt><dd class="font-medium">{{ optional($details['started_at'])->toDayDateTimeString() }}</dd></div>
-                    <div><dt class="text-gray-500">Last active</dt><dd class="font-medium">{{ optional($details['last_activity_at'])->diffForHumans() }}</dd></div>
-                </dl>
+            <div style="margin-top: 1.5rem;">
+                <x-filament::section>
+                    <x-slot name="heading">Visitor details</x-slot>
+                    <x-slot name="headerEnd">
+                        <x-filament::button size="sm" color="gray" wire:click="$set('selectedSessionId', null)">Close</x-filament::button>
+                    </x-slot>
 
-                <h3 class="mt-6 mb-2 text-sm font-semibold">Pages visited and navigation history</h3>
-                <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-white/10">
-                    <table class="min-w-full text-sm">
-                        <thead class="bg-gray-50 text-left dark:bg-white/5">
-                            <tr>
-                                <th class="px-3 py-2">#</th>
-                                <th class="px-3 py-2">Page</th>
-                                <th class="px-3 py-2">Title</th>
-                                <th class="px-3 py-2">Entered</th>
-                                <th class="px-3 py-2">Time spent</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($details['pages'] as $page)
-                                <tr class="border-t border-gray-100 dark:border-white/10">
-                                    <td class="px-3 py-2">{{ $page['sequence'] }}</td>
-                                    <td class="px-3 py-2">{{ $page['path'] }}</td>
-                                    <td class="px-3 py-2">{{ $page['title'] ?: '—' }}</td>
-                                    <td class="px-3 py-2">{{ optional($page['entered_at'])->toDayDateTimeString() }}</td>
-                                    <td class="px-3 py-2">{{ $this->formatDuration((int) $page['duration_seconds']) }}</td>
-                                </tr>
-                            @empty
+                    <dl style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; font-size: 0.875rem;">
+                        <div><dt style="opacity:.7;">Anonymous Visitor ID</dt><dd style="font-weight:600; margin:0;">{{ $details['visitor_uuid'] }}</dd></div>
+                        <div><dt style="opacity:.7;">Status</dt><dd style="font-weight:600; margin:0;">{{ $details['online'] ? 'Online' : 'Offline' }}</dd></div>
+                        <div><dt style="opacity:.7;">Device / Browser / OS</dt><dd style="font-weight:600; margin:0;">{{ $details['device_type'] }} · {{ $details['browser'] }} · {{ $details['operating_system'] }}</dd></div>
+                        <div><dt style="opacity:.7;">Approximate Location</dt><dd style="font-weight:600; margin:0;">{{ $details['location'] }}</dd></div>
+                        <div><dt style="opacity:.7;">Referrer source</dt><dd style="font-weight:600; margin:0;">{{ $details['referrer_domain'] }}</dd></div>
+                        <div><dt style="opacity:.7;">Session duration</dt><dd style="font-weight:600; margin:0;">{{ $this->formatDuration((int) $details['duration_seconds']) }}</dd></div>
+                        <div><dt style="opacity:.7;">Session start</dt><dd style="font-weight:600; margin:0;">{{ optional($details['started_at'])->toDayDateTimeString() }}</dd></div>
+                        <div><dt style="opacity:.7;">Last active</dt><dd style="font-weight:600; margin:0;">{{ optional($details['last_activity_at'])->diffForHumans() }}</dd></div>
+                    </dl>
+
+                    <h3 style="margin: 1.25rem 0 0.5rem; font-size: 0.875rem; font-weight: 600;">Pages visited and navigation history</h3>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%; border-collapse: collapse; font-size: 0.875rem;">
+                            <thead>
                                 <tr>
-                                    <td class="px-3 py-3 text-gray-500" colspan="5">No page views recorded for this session.</td>
+                                    <th style="text-align:left; padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.08);">#</th>
+                                    <th style="text-align:left; padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.08);">Page</th>
+                                    <th style="text-align:left; padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.08);">Title</th>
+                                    <th style="text-align:left; padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.08);">Entered</th>
+                                    <th style="text-align:left; padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.08);">Time spent</th>
                                 </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                                @forelse ($details['pages'] as $page)
+                                    <tr>
+                                        <td style="padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.06);">{{ $page['sequence'] }}</td>
+                                        <td style="padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.06);">{{ $page['path'] }}</td>
+                                        <td style="padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.06);">{{ $page['title'] ?: '—' }}</td>
+                                        <td style="padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.06);">{{ optional($page['entered_at'])->toDayDateTimeString() }}</td>
+                                        <td style="padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.06);">{{ $this->formatDuration((int) $page['duration_seconds']) }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" style="padding: 0.75rem;">No page views recorded for this session.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </x-filament::section>
             </div>
         @endif
     </div>

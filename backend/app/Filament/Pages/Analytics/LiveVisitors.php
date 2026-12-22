@@ -98,7 +98,8 @@ class LiveVisitors extends Page implements HasTable
                     ->label('Operating System'),
                 TextColumn::make('country_code')
                     ->label('Approximate Location')
-                    ->formatStateUsing(fn (AnalyticsSession $record): string => $record->approximateLocation()),
+                    ->placeholder('Unavailable')
+                    ->formatStateUsing(fn (?string $state, AnalyticsSession $record): string => $record->approximateLocation()),
                 TextColumn::make('started_at')
                     ->label('Session Start')
                     ->dateTime()
