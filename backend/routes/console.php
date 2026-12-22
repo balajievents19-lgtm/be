@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\ExpireEstimatesCommand;
+use App\Console\Commands\PruneAnalyticsCommand;
 use App\Console\Commands\RefreshGoogleReviewsCommand;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -12,3 +13,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command(RefreshGoogleReviewsCommand::class)->twiceDaily(7, 19);
 Schedule::command(ExpireEstimatesCommand::class)->dailyAt('00:10');
+Schedule::command(PruneAnalyticsCommand::class)->dailyAt('00:20');

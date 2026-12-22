@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\AdminAnalyticsController;
+use App\Http\Controllers\Api\AnalyticsCollectController;
 use App\Http\Controllers\Api\BlogController;
 use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\Customer\AccountSecurityController;
@@ -62,6 +64,16 @@ Route::post('/contact', [ContactController::class, 'store'])
 Route::post('/newsletter', [NewsletterController::class, 'store'])
     ->middleware('throttle:newsletter')
     ->name('api.newsletter.store');
+Route::post('/analytics/collect', [AnalyticsCollectController::class, 'store'])
+    ->middleware('throttle:analytics')
+    ->name('api.analytics.collect');
+
+Route::middleware('auth')->prefix('admin/analytics')->group(function (): void {
+    Route::get('/live', [AdminAnalyticsController::class, 'live'])->name('api.admin.analytics.live');
+    Route::get('/overview', [AdminAnalyticsController::class, 'overview'])->name('api.admin.analytics.overview');
+    Route::get('/reports', [AdminAnalyticsController::class, 'reports'])->name('api.admin.analytics.reports');
+    Route::get('/sessions/{analyticsSession}', [AdminAnalyticsController::class, 'session'])->name('api.admin.analytics.session');
+});
 
 Route::middleware('auth')->prefix('staff-content')->group(function (): void {
     Route::post('/gallery-items', [\App\Http\Controllers\StaffContentController::class, 'storeGalleryItem']);

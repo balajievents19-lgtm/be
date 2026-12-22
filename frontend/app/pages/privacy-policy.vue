@@ -44,6 +44,13 @@ const brand = computed(() => settings.value?.company?.name?.trim() || 'Balaji Ro
               sessions and basic operation.
             </p>
             <p>
+              This website records anonymous first-party visit statistics such as page path, page title, device type,
+              browser, operating system, referring domain, and session timing. Visitors are identified only by a random
+              browser ID. Names, phone numbers, email addresses, passwords, and raw IP addresses are not stored in this
+              first-party analytics data. Google Analytics 4, when enabled in site settings, is a separate measurement
+              source. Browser Do Not Track or Global Privacy Control signals disable first-party tracking.
+            </p>
+            <p>
               Google reviews, when shown, are retrieved from Google by our server using a Place ID and API key stored
               only on the server. Review text is not edited.
             </p>

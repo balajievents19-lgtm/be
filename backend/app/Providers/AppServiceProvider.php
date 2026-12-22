@@ -137,6 +137,12 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($request->ip());
         });
 
+        RateLimiter::for('analytics', function (Request $request) {
+            $perMinute = max(1, (int) config('analytics.collect_rate_limit_per_minute', 40));
+
+            return Limit::perMinute($perMinute)->by($request->ip());
+        });
+
         RateLimiter::for('customer-login', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip());
         });

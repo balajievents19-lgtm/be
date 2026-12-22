@@ -86,6 +86,13 @@ final class AdminModules
     /**
      * @var list<string>
      */
+    public const ANALYTICS = [
+        'analytics',
+    ];
+
+    /**
+     * @var list<string>
+     */
     public const ACTIONS = [
         'view',
         'create',
@@ -98,7 +105,7 @@ final class AdminModules
      */
     public static function allModules(): array
     {
-        return [...self::WEBSITE, ...self::CRM, ...self::USERS];
+        return [...self::WEBSITE, ...self::CRM, ...self::USERS, ...self::ANALYTICS];
     }
 
     /**
