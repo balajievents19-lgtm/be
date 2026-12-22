@@ -166,9 +166,9 @@ const uiReady = useSwiperAfterHydrate()
           ×
         </button>
 
-        <h1 class="m-0 text-center font-['Domine',Georgia,serif] text-[26px] font-bold text-[#333] sm:text-[28px]">
+        <h2 class="m-0 text-center font-['Domine',Georgia,serif] text-[26px] font-bold text-[#333] sm:text-[28px]">
           New Member Registration
-        </h1>
+        </h2>
 
         <div class="mt-8 flex flex-col gap-8 md:flex-row md:gap-10">
           <div class="md:w-[42%]">

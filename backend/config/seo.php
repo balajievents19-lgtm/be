@@ -26,6 +26,11 @@ return [
 
     'default_robots' => 'index, follow',
 
+    /*
+    | Homepage numeric statistics stay unpublished until the owner confirms them.
+    */
+    'public_statistics_verified' => (bool) env('PUBLIC_STATISTICS_VERIFIED', false),
+
     'twitter_card' => 'summary_large_image',
 
     /*

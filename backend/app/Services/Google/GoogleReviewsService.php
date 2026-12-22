@@ -35,7 +35,7 @@ class GoogleReviewsService
 
         $cached = Cache::get(self::CACHE_KEY);
         if (is_array($cached)) {
-            return $cached;
+            return $this->withoutEmptyReviewTexts($cached);
         }
 
         return $this->refresh();
@@ -158,7 +158,7 @@ class GoogleReviewsService
             ->acceptJson()
             ->withHeaders([
                 'X-Goog-Api-Key' => $apiKey,
-                'X-Goog-FieldMask' => 'id,displayName,rating,userRatingCount,googleMapsUri,reviews',
+                'X-Goog-FieldMask' => 'id,displayName,rating,userRatingCount,googleMapsUri,reviews.rating,reviews.text,reviews.originalText,reviews.authorAttribution,reviews.publishTime,reviews.relativePublishTimeDescription',
             ])
             ->get('https://places.googleapis.com/v1/'.$resource);
 
@@ -179,11 +179,15 @@ class GoogleReviewsService
 
             $text = $review['text']['text'] ?? $review['originalText']['text'] ?? '';
             $author = $review['authorAttribution']['displayName'] ?? null;
+            $text = is_string($text) ? trim($text) : '';
+            if ($text === '') {
+                continue;
+            }
 
             $reviews[] = [
                 'author_name' => is_string($author) && $author !== '' ? $author : 'Google user',
                 'rating' => isset($review['rating']) ? (int) $review['rating'] : null,
-                'text' => is_string($text) ? $text : '',
+                'text' => $text,
                 'publish_time' => $review['publishTime'] ?? null,
                 'relative_time' => $review['relativePublishTimeDescription'] ?? null,
                 'author_url' => $review['authorAttribution']['uri'] ?? null,
@@ -207,6 +211,7 @@ class GoogleReviewsService
             'stale' => false,
             'error' => null,
             'reviews' => $reviews,
+            'reviews_available' => $reviews !== [],
         ];
     }
 
@@ -270,6 +275,32 @@ class GoogleReviewsService
             'stale' => false,
             'error' => $error,
             'reviews' => [],
+            'reviews_available' => false,
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    private function withoutEmptyReviewTexts(array $payload): array
+    {
+        $reviews = [];
+        foreach ($payload['reviews'] ?? [] as $review) {
+            if (! is_array($review)) {
+                continue;
+            }
+            $text = trim((string) ($review['text'] ?? ''));
+            if ($text === '') {
+                continue;
+            }
+            $review['text'] = $text;
+            $reviews[] = $review;
+        }
+
+        $payload['reviews'] = $reviews;
+        $payload['reviews_available'] = $reviews !== [];
+
+        return $payload;
     }
 }

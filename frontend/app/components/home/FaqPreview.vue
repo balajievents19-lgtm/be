@@ -14,7 +14,7 @@ withDefaults(defineProps<{
 
 <template>
   <section
-    v-if="items.length"
+    v-if="items.length || failed"
     class="bg-white py-16"
     aria-labelledby="home-faq-heading"
   >

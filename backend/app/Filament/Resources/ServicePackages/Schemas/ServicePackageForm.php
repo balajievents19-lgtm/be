@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ServicePackages\Schemas;
 
 use App\Filament\Support\WebsitePublishFields;
+use App\Support\PackagePrice;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -35,8 +36,31 @@ class ServicePackageForm
                         Select::make('service_category_id')->label('Category')->relationship('category', 'name')->searchable()->preload()->native(false),
                         TextInput::make('summary')->maxLength(255)->columnSpanFull(),
                         Textarea::make('description')->rows(4)->columnSpanFull(),
-                        TextInput::make('price_label')->label('Price Label')->helperText('Example: Starting ₹49,999')->maxLength(100),
-                        TextInput::make('price_amount')->label('Price Amount')->numeric(),
+                        TextInput::make('price_label')->label('Price Label')->helperText('Must include the same digits as Price Amount. Leave both empty to show Enquire for Pricing.')->maxLength(100)
+                            ->rule(function (callable $get) {
+                                return function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
+                                    $amount = $get('price_amount');
+                                    $label = is_string($value) ? $value : null;
+                                    if (($label === null || trim($label) === '') && ($amount === null || $amount === '')) {
+                                        return;
+                                    }
+                                    if (! PackagePrice::isConsistent($label, $amount)) {
+                                        $fail('Price Label and Price Amount must both be set and use the same numeric price.');
+                                    }
+                                };
+                            }),
+                        TextInput::make('price_amount')->label('Price Amount')->numeric()
+                            ->rule(function (callable $get) {
+                                return function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
+                                    $label = $get('price_label');
+                                    if (($label === null || trim((string) $label) === '') && ($value === null || $value === '')) {
+                                        return;
+                                    }
+                                    if (! PackagePrice::isConsistent(is_string($label) ? $label : null, $value)) {
+                                        $fail('Price Label and Price Amount must both be set and use the same numeric price.');
+                                    }
+                                };
+                            }),
                         TextInput::make('currency')->default('INR')->maxLength(10),
                         TagsInput::make('features')->placeholder('Add feature')->columnSpanFull(),
                         Toggle::make('is_featured')->label('Featured Package')->inline(false),

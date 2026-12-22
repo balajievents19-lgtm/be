@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Api;
 
 use App\Models\OfficeLocation;
+use App\Support\PublicNap;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,7 +18,7 @@ class OfficeLocationResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'address' => $this->address,
+            'address' => PublicNap::publicAddress(null, $this->address),
             'city' => $this->city,
             'state' => $this->state,
             'pincode' => $this->pincode,

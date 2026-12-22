@@ -71,12 +71,42 @@ class GoogleReviewsApiTest extends TestCase
             ->assertJsonPath('data.rating', 4.8)
             ->assertJsonPath('data.review_count', 42)
             ->assertJsonPath('data.reviews.0.author_name', 'Asha K.')
-            ->assertJsonPath('data.reviews.0.text', 'Beautiful wedding décor.');
+            ->assertJsonPath('data.reviews.0.text', 'Beautiful wedding décor.')
+            ->assertJsonPath('data.reviews_available', true);
 
         Http::assertSentCount(1);
 
         $this->getJson('/api/google-reviews')->assertOk();
         Http::assertSentCount(1);
+    }
+
+    public function test_google_reviews_omit_empty_review_texts(): void
+    {
+        config(['services.google_places.api_key' => 'test-places-key']);
+        Setting::query()->update(['google_place_id' => 'ChIJ_empty_text']);
+
+        Http::fake([
+            'places.googleapis.com/*' => Http::response([
+                'id' => 'places/ChIJ_empty_text',
+                'rating' => 4.9,
+                'userRatingCount' => 26,
+                'googleMapsUri' => 'https://maps.google.com/?cid=1',
+                'reviews' => [
+                    [
+                        'rating' => 5,
+                        'text' => ['text' => ''],
+                        'authorAttribution' => ['displayName' => 'Hidden'],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $this->getJson('/api/google-reviews')
+            ->assertOk()
+            ->assertJsonPath('data.rating', 4.9)
+            ->assertJsonPath('data.review_count', 26)
+            ->assertJsonPath('data.reviews', [])
+            ->assertJsonPath('data.reviews_available', false);
     }
 
     public function test_google_reviews_do_not_fabricate_on_api_failure(): void

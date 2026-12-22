@@ -63,37 +63,50 @@ const onSubmit = async () => {
               class="mt-6 flex flex-col gap-3"
               @submit.prevent="onSubmit"
             >
-              <input
-                v-model="form.email"
-                type="email"
-                required
-                autocomplete="email"
-                placeholder="Email"
-                class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
-              >
-              <input
-                v-model="form.token"
-                type="text"
-                required
-                placeholder="Reset token"
-                class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
-              >
-              <input
-                v-model="form.password"
-                type="password"
-                required
-                autocomplete="new-password"
-                placeholder="New password"
-                class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
-              >
-              <input
-                v-model="form.password_confirmation"
-                type="password"
-                required
-                autocomplete="new-password"
-                placeholder="Confirm new password"
-                class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
-              >
+              <label class="block">
+                <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">Email</span>
+                <input
+                  id="reset-email"
+                  v-model="form.email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
+                >
+              </label>
+              <label class="block">
+                <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">Reset token</span>
+                <input
+                  id="reset-token"
+                  v-model="form.token"
+                  type="text"
+                  required
+                  autocomplete="one-time-code"
+                  class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
+                >
+              </label>
+              <label class="block">
+                <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">New password</span>
+                <input
+                  id="reset-password"
+                  v-model="form.password"
+                  type="password"
+                  required
+                  autocomplete="new-password"
+                  class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
+                >
+              </label>
+              <label class="block">
+                <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">Confirm new password</span>
+                <input
+                  id="reset-password-confirmation"
+                  v-model="form.password_confirmation"
+                  type="password"
+                  required
+                  autocomplete="new-password"
+                  class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
+                >
+              </label>
               <button
                 type="submit"
                 class="rounded-sm bg-brand-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-60"

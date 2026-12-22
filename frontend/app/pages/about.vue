@@ -68,6 +68,13 @@ const teamMembers = computed(() => home.value?.team_members ?? [])
                 height="112"
                 loading="lazy"
               >
+              <div
+                v-else
+                class="mx-auto mb-4 flex size-28 items-center justify-center rounded-full bg-brand-500/10 font-['Domine',Georgia,serif] text-3xl font-bold text-brand-500"
+                aria-hidden="true"
+              >
+                {{ (member.name || 'T').charAt(0).toUpperCase() }}
+              </div>
               <h3 class="m-0 font-['Domine',Georgia,serif] text-xl text-[#333]">
                 {{ member.name }}
               </h3>

@@ -23,7 +23,7 @@ class SeoController extends Controller
     public function show(): JsonResponse
     {
         return response()->json([
-            'data' => ContentCache::remember(ContentCache::SEO_HOME, fn () => $this->seo->forWebsite()),
+            'data' => ContentCache::remember(ContentCache::SEO_WEBSITE, fn () => $this->seo->forWebsite()),
         ]);
     }
 

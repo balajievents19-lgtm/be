@@ -336,6 +336,45 @@ class SeoApiTest extends TestCase
         $this->assertStringNotContainsString('<loc>http://api.test', $xml);
     }
 
+    public function test_website_and_homepage_seo_do_not_share_a_cache_entry(): void
+    {
+        $this->seedSettings([
+            'homepage_seo_title' => 'Homepage SEO Title',
+            'homepage_seo_description' => 'Homepage SEO Description',
+            'meta_title' => 'Balaji Royal Events SEO',
+            'meta_description' => 'SEO description',
+            'canonical_url' => 'https://frontend.test',
+        ]);
+        $this->createFaq();
+
+        $this->getJson('/api/seo')
+            ->assertOk()
+            ->assertJsonPath('data.meta.title', 'Balaji Royal Events SEO');
+        $homeAfterWebsite = $this->getJson('/api/seo/resolve?type=home')->assertOk();
+        $homeAfterWebsite->assertJsonPath('data.meta.title', 'Homepage SEO Title');
+        $this->assertContains('FAQPage', collect($homeAfterWebsite->json('data.schema'))->pluck('@type')->all());
+        $this->assertNotContains('FAQPage', collect($this->getJson('/api/seo')->json('data.schema'))->pluck('@type')->all());
+
+        Cache::flush();
+        $this->seedSettings([
+            'homepage_seo_title' => 'Homepage SEO Title',
+            'homepage_seo_description' => 'Homepage SEO Description',
+            'meta_title' => 'Balaji Royal Events SEO',
+            'meta_description' => 'SEO description',
+            'canonical_url' => 'https://frontend.test',
+        ]);
+
+        $this->getJson('/api/seo/resolve?type=home')
+            ->assertOk()
+            ->assertJsonPath('data.meta.title', 'Homepage SEO Title');
+        $this->getJson('/api/seo')
+            ->assertOk()
+            ->assertJsonPath('data.meta.title', 'Balaji Royal Events SEO');
+        $this->getJson('/api/seo/resolve?type=website')
+            ->assertOk()
+            ->assertJsonPath('data.meta.title', 'Balaji Royal Events SEO');
+    }
+
     public function test_blog_canonical_rejects_offsite_hosts_and_stale_slugs(): void
     {
         $this->createBlogPost([

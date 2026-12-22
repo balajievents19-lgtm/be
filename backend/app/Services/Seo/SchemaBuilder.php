@@ -9,8 +9,9 @@ use App\Models\Service;
 use App\Models\Setting;
 use App\Support\Brand;
 use App\Support\Media\GalleryVideoEmbed;
+use App\Support\PublicNap;
+use App\Support\PublicSocialUrl;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 
 class SchemaBuilder
 {
@@ -84,13 +85,17 @@ class SchemaBuilder
             $schema['email'] = $email;
         }
 
-        // Only real CMS address — do not invent coordinates or postal codes.
-        if ($address = $this->settings->address) {
+        // Only a consistent CMS street address is published. Conflicting streets fall back to city.
+        $address = PublicNap::publicAddress($this->settings->address);
+        $streetAddress = PublicNap::streetAddressForSchema($this->settings->address);
+        if ($address !== '') {
             $postal = [
                 '@type' => 'PostalAddress',
-                'streetAddress' => $address,
                 'addressCountry' => 'IN',
             ];
+            if (is_string($streetAddress) && $streetAddress !== '') {
+                $postal['streetAddress'] = $streetAddress;
+            }
 
             $haystack = $address;
             if (stripos($haystack, 'Jhunjhunu') !== false) {
@@ -395,35 +400,8 @@ class SchemaBuilder
             $this->settings->youtube,
             $this->settings->linkedin,
             $this->settings->twitter,
-        ])->filter(function (?string $url): bool {
-            if (! filled($url) || ! Str::startsWith($url, ['http://', 'https://'])) {
-                return false;
-            }
-
-            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-            $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
-
-            $placeholderHosts = [
-                'facebook.com',
-                'www.facebook.com',
-                'linkedin.com',
-                'www.linkedin.com',
-                'x.com',
-                'www.x.com',
-                'twitter.com',
-                'www.twitter.com',
-                'youtube.com',
-                'www.youtube.com',
-                'instagram.com',
-                'www.instagram.com',
-            ];
-
-            if ($path === '' && in_array($host, $placeholderHosts, true)) {
-                return false;
-            }
-
-            return true;
-        })
+        ])->map(fn (?string $url) => PublicSocialUrl::sanitize($url))
+            ->filter()
             ->values()
             ->all();
     }

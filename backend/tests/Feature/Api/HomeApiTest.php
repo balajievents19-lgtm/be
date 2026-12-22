@@ -85,6 +85,7 @@ class HomeApiTest extends TestCase
         $response->assertJsonPath('data.team_members', []);
         $this->assertLessThanOrEqual(4, count($response->json('data.gallery_categories')));
         $this->assertSame('weddings', $response->json('data.gallery_categories.0.slug'));
+        $this->assertSame([], $response->json('data.statistics'));
         $this->assertProtectedDisplayUrl(
             $response->json('data.featured_services.0.featured_image'),
             'services/wedding.jpg'

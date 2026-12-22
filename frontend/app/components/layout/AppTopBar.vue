@@ -4,6 +4,7 @@ import type { HomePayload } from '~/types/home'
 
 interface TopBarLink {
   label: string
+  shortLabel?: string
   icon?: string
   to?: string
   action?: 'login' | 'register' | 'logout' | 'account'
@@ -23,8 +24,8 @@ const topBarText = computed(
 
 const links = computed<TopBarLink[]>(() => {
   const base: TopBarLink[] = [
-    { label: 'Become a Vendor', icon: 'icon-multi-user', to: '/vendor' },
-    { label: 'Invite Friends', icon: 'icon-invite-friend', to: '/invite' }
+    { label: 'Become a Vendor', shortLabel: 'Vendor', icon: 'icon-multi-user', to: '/vendor' },
+    { label: 'Invite Friends', shortLabel: 'Invite', icon: 'icon-invite-friend', to: '/invite' }
   ]
 
   if (customer.value) {
@@ -63,7 +64,7 @@ const onClick = async (item: TopBarLink, event: Event) => {
 
 <template>
   <div class="quck-link bg-navy-500 py-[3px]">
-    <UContainer class="mx-auto flex max-w-[1170px] flex-col items-center gap-1 md:h-5 md:flex-row md:justify-between md:gap-0">
+    <UContainer class="mx-auto flex max-w-[1170px] flex-col items-center gap-1 overflow-x-hidden md:h-5 md:flex-row md:justify-between md:gap-0">
       <a
         v-if="email"
         :href="`mailto:${email}`"
@@ -87,7 +88,7 @@ const onClick = async (item: TopBarLink, event: Event) => {
         aria-hidden="true"
       />
 
-      <ul class="m-0 flex list-none items-center p-0">
+      <ul class="m-0 flex max-w-full list-none flex-nowrap items-center justify-center p-0">
         <li
           v-for="(item, index) in links"
           :key="item.label"
@@ -97,7 +98,7 @@ const onClick = async (item: TopBarLink, event: Event) => {
           <NuxtLink
             v-if="item.to && (item.action === 'account' || !item.action)"
             :to="item.to"
-            class="flex items-center px-[11px] text-[13px] leading-[14px] text-[#d6d8e4] transition-colors hover:text-white sm:px-[15px]"
+            class="flex items-center whitespace-nowrap px-1.5 text-[12px] leading-[14px] text-[#d6d8e4] transition-colors hover:text-white min-[400px]:px-[11px] min-[400px]:text-[13px] sm:px-[15px]"
             :class="{
               'pl-0': index === 0,
               'pr-0': index === links.length - 1
@@ -105,15 +106,16 @@ const onClick = async (item: TopBarLink, event: Event) => {
           >
             <span
               v-if="item.icon"
-              :class="['icon', item.icon, 'mr-[5px] text-sm']"
+              :class="['icon', item.icon, 'mr-[5px] hidden text-sm min-[400px]:inline']"
               aria-hidden="true"
             />
-            {{ item.label }}
+            <span class="min-[400px]:hidden">{{ item.shortLabel || item.label }}</span>
+            <span class="hidden min-[400px]:inline">{{ item.label }}</span>
           </NuxtLink>
           <button
             v-else
             type="button"
-            class="flex items-center px-[11px] text-[13px] leading-[14px] text-[#d6d8e4] transition-colors hover:text-white sm:px-[15px]"
+            class="flex items-center whitespace-nowrap px-1.5 text-[12px] leading-[14px] text-[#d6d8e4] transition-colors hover:text-white min-[400px]:px-[11px] min-[400px]:text-[13px] sm:px-[15px]"
             :class="{
               'pl-0': index === 0,
               'pr-0': index === links.length - 1
@@ -122,10 +124,11 @@ const onClick = async (item: TopBarLink, event: Event) => {
           >
             <span
               v-if="item.icon"
-              :class="['icon', item.icon, 'mr-[5px] text-sm']"
+              :class="['icon', item.icon, 'mr-[5px] hidden text-sm min-[400px]:inline']"
               aria-hidden="true"
             />
-            {{ item.label }}
+            <span class="min-[400px]:hidden">{{ item.shortLabel || item.label }}</span>
+            <span class="hidden min-[400px]:inline">{{ item.label }}</span>
           </button>
         </li>
       </ul>

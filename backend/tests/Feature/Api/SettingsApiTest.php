@@ -52,4 +52,17 @@ class SettingsApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.company.name', 'Balaji Royal Events');
     }
+
+    public function test_settings_hide_generic_social_homepages(): void
+    {
+        $this->seedSettings([
+            'facebook' => 'https://facebook.com/',
+            'instagram' => 'https://www.instagram.com/balajieventjjn/',
+        ]);
+
+        $this->getJson('/api/settings')
+            ->assertOk()
+            ->assertJsonPath('data.social.facebook', null)
+            ->assertJsonPath('data.social.instagram', 'https://www.instagram.com/balajieventjjn/');
+    }
 }

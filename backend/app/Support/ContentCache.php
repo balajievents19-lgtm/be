@@ -53,6 +53,8 @@ class ContentCache
 
     public const SEO_HOME = 'api.content.seo.home';
 
+    public const SEO_WEBSITE = 'api.content.seo.website';
+
     /**
      * @template T
      *
@@ -119,6 +121,7 @@ class ContentCache
             self::PACKAGES,
             self::REDIRECTS,
             self::SEO_HOME,
+            self::SEO_WEBSITE,
         ] as $key) {
             Cache::forget($key);
         }
@@ -141,6 +144,7 @@ class ContentCache
     {
         Cache::forget(self::HOME);
         Cache::forget(self::SEO_HOME);
+        Cache::forget(self::SEO_WEBSITE);
         self::bumpShowEpoch('seo-resolve');
 
         foreach ($keys as $key) {

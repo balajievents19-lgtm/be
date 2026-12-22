@@ -30,4 +30,15 @@ withDefaults(defineProps<{
       </ul>
     </UContainer>
   </section>
+  <section
+    v-else
+    class="border-b border-[#ead9c4] bg-white py-8"
+    aria-label="Highlights"
+  >
+    <UContainer class="mx-auto max-w-[1170px] px-4 text-center">
+      <p class="m-0 text-sm leading-6 text-[#555]">
+        Wedding and event planning in Jhunjhunu, Mandawa, Alsisar and nearby Rajasthan.
+      </p>
+    </UContainer>
+  </section>
 </template>

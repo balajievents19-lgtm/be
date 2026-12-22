@@ -36,6 +36,14 @@ class BrandTest extends TestCase
             Brand::rewrite('weddings across Jhunjhunu, Mandawa, Alsisar, Jaipur and nearby destinations')
         );
         $this->assertSame(
+            'Jhunjhunu, Mandawa, Alsisar, Khetri and nearby areas',
+            Brand::rewrite('Jhunjhunu, Mandawa, Alsisar, Jaipur and nearby areas')
+        );
+        $this->assertSame(
+            'serving Mandawa, Alsisar and nearby destinations',
+            Brand::rewrite('serving Jaipur, Mandawa, Alsisar and nearby destinations')
+        );
+        $this->assertSame(
             'Jhunjhunu • Mandawa • Alsisar',
             Brand::rewrite('Udaipur • Jaipur • Shekhawati')
         );

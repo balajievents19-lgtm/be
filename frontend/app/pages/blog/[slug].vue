@@ -76,9 +76,9 @@ if (!post.value && !pending.value && !failed.value) {
             >
 
             <div class="relative mb-6 pb-[15px]">
-              <h1 class="m-0 block font-['Domine',Georgia,'Times_New_Roman',serif] text-2xl font-bold leading-9 text-[#333333] md:text-3xl">
+              <h2 class="m-0 block font-['Domine',Georgia,'Times_New_Roman',serif] text-2xl font-bold leading-9 text-[#333333] md:text-3xl">
                 {{ post.title }}
-              </h1>
+              </h2>
               <span
                 v-if="formatBlogDate(post.published_at) || post.author"
                 class="mt-2 block text-sm leading-6 text-[#666]"

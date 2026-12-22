@@ -96,8 +96,10 @@ class HomeController extends Controller
                         ])
                         ->limit(1);
                 }])
+                ->get()
+                ->filter(fn (GalleryCategory $category) => (int) $category->items_count > 0)
                 ->take(4)
-                ->get();
+                ->values();
 
             $homepageExternalMedia = ExternalMedia::query()
                 ->active()
@@ -253,11 +255,13 @@ class HomeController extends Controller
                 ])
                 ->get();
 
-            $statistics = Statistic::query()
-                ->active()
-                ->homepage()
-                ->ordered()
-                ->get(['id', 'label', 'value', 'icon', 'suffix', 'sort_order', 'show_on_homepage', 'status']);
+            $statistics = config('seo.public_statistics_verified')
+                ? Statistic::query()
+                    ->active()
+                    ->homepage()
+                    ->ordered()
+                    ->get(['id', 'label', 'value', 'icon', 'suffix', 'sort_order', 'show_on_homepage', 'status'])
+                : collect();
 
             $ctaSections = CtaSection::query()
                 ->active()

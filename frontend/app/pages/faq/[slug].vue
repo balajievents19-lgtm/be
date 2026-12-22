@@ -58,9 +58,9 @@ if (!faq.value && !pending.value && !failed.value) {
             v-else-if="faq"
             class="mx-auto max-w-[800px]"
           >
-            <h1 class="m-0 font-['Domine',Georgia,'Times_New_Roman',serif] text-2xl font-bold leading-8 text-[#333333]">
+            <h2 class="m-0 font-['Domine',Georgia,'Times_New_Roman',serif] text-2xl font-bold leading-8 text-[#333333]">
               {{ faq.question }}
-            </h1>
+            </h2>
             <SharedSafeHtml
               :html="faq.answer"
               class="mt-5 text-sm leading-6 text-[#666666] [&_a]:text-brand-500 [&_p]:m-0 [&_p+p]:mt-2"

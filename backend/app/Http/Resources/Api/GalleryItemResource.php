@@ -26,7 +26,7 @@ class GalleryItemResource extends JsonResource
 
         return [
             'id' => $this->id,
-            'title' => Brand::rewrite($this->title),
+            'title' => Brand::rewrite(self::publicTitle($this->title)),
             'slug' => $this->slug,
             'media_type' => $this->isVideo() ? 'video' : 'image',
             'description' => $this->when(
@@ -36,7 +36,7 @@ class GalleryItemResource extends JsonResource
             // Backward-compatible keys: both are safe public previews (not downloadable originals).
             'image' => $this->imageUrl($previewPath) ?: ($embed['poster_url'] ?? null),
             'thumbnail' => $this->imageUrl($this->thumbnail ?: $previewPath) ?: ($embed['poster_url'] ?? null),
-            'alt_text' => Brand::rewrite($this->alt_text ?: $this->title),
+            'alt_text' => Brand::rewrite($this->alt_text ?: self::publicTitle($this->title)),
             'caption' => Brand::rewrite($this->caption),
             'youtube_url' => null,
             'vimeo_url' => $this->vimeo_url,
@@ -88,5 +88,14 @@ class GalleryItemResource extends JsonResource
         }
 
         return $image;
+    }
+
+    private static function publicTitle(?string $title): ?string
+    {
+        if ($title === null) {
+            return null;
+        }
+
+        return preg_replace('/^Title:\s*/i', '', $title) ?? $title;
     }
 }

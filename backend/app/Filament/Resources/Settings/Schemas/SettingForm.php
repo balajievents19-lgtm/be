@@ -131,11 +131,11 @@ class SettingForm
     public static function socialFields(): array
     {
         return [
-            TextInput::make('facebook')->url()->maxLength(255),
-            TextInput::make('instagram')->url()->maxLength(255),
-            TextInput::make('youtube')->label('YouTube')->url()->maxLength(255),
-            TextInput::make('linkedin')->label('LinkedIn')->url()->maxLength(255),
-            TextInput::make('twitter')->label('Twitter (X)')->url()->maxLength(255),
+            TextInput::make('facebook')->url()->maxLength(255)->helperText('Full profile URL only. Leave empty to hide the icon.'),
+            TextInput::make('instagram')->url()->maxLength(255)->helperText('Full profile URL only. Leave empty to hide the icon.'),
+            TextInput::make('youtube')->label('YouTube')->url()->maxLength(255)->helperText('Full channel URL only. Leave empty to hide the icon.'),
+            TextInput::make('linkedin')->label('LinkedIn')->url()->maxLength(255)->helperText('Full profile URL only. Leave empty to hide the icon.'),
+            TextInput::make('twitter')->label('Twitter (X)')->url()->maxLength(255)->helperText('Full profile URL only. Leave empty to hide the icon.'),
         ];
     }
 

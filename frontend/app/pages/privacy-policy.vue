@@ -48,7 +48,9 @@ const brand = computed(() => settings.value?.company?.name?.trim() || 'Balaji Ro
               browser, operating system, referring domain, and session timing. Visitors are identified only by a random
               browser ID. Names, phone numbers, email addresses, passwords, and raw IP addresses are not stored in this
               first-party analytics data. Google Analytics 4, when enabled in site settings, is a separate measurement
-              source. Browser Do Not Track or Global Privacy Control signals disable first-party tracking.
+              source. Browser Do Not Track or Global Privacy Control signals disable first-party tracking and Google
+              Analytics. A separate cookie-consent banner is not currently shown; tracking follows those browser privacy
+              signals and the published analytics configuration.
             </p>
             <p>
               Google reviews, when shown, are retrieved from Google by our server using a Place ID and API key stored

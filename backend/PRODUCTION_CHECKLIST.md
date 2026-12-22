@@ -1,4 +1,4 @@
-# Production checklist — Balaji Royal Events 1.0
+# Production checklist — Balaji Royal Events
 
 Use before go-live and after each production deploy.
 
@@ -22,26 +22,52 @@ Use before go-live and after each production deploy.
 - [ ] `SITE_URL` / `FRONTEND_URL` = `https://www.balajiroyalevents.com`
 - [ ] `ADMIN_EMAILS` includes all Filament users
 - [ ] DB credentials verified
-- [ ] Mail SMTP tested (`php artisan tinker` / real contact)
-- [ ] `FILESYSTEM_DISK=public` + `storage:link`
+- [ ] Mail SMTP tested
 - [ ] Queue + cache drivers chosen (`database` or `redis`)
+- [ ] `PUBLIC_STATISTICS_VERIFIED` remains `false` until the owner confirms homepage figures
+- [ ] Captcha stays disabled until Turnstile site and secret keys are supplied
+
+## Protected media
+
+Public originals are not served from a world-readable `/storage` symlink.
+
+- Display images are served by Laravel at `/protected-media/...` with signed or gated tokens.
+- `deploy/deploy.sh` removes `backend/public/storage` when it is a symlink.
+- Do not run `php artisan storage:link` as a public-media step.
+- Admin/Filament may still read files through authenticated Laravel routes.
+- Gallery downloads of originals require a verified customer session.
 
 ## Frontend env / build
 
-- [ ] `NUXT_PUBLIC_API_BASE=https://www.balajiroyalevents.com/api`
+- [ ] Browser API calls use same-origin `/api`
 - [ ] `pnpm build` succeeds on the server
-- [ ] Nuxt process listens on `127.0.0.1:3000` only
-- [ ] Nginx proxies public host to Nuxt
+- [ ] Nuxt process listens on the configured localhost port only
+- [ ] Nginx proxies the public host to Nuxt
 
 ## Release commands
 
+Follow `deploy/deploy.sh`. Typical sequence:
+
 - [ ] `composer install --no-dev --optimize-autoloader`
 - [ ] `php artisan migrate --force`
-- [ ] `php artisan storage:link`
-- [ ] `php artisan optimize`
+- [ ] `php artisan optimize:clear` then rebuild caches
 - [ ] `php artisan queue:restart`
 - [ ] `pnpm install --frozen-lockfile && pnpm build`
-- [ ] Supervisor restarted for Nuxt after build
+- [ ] Restart Nuxt after build
+
+Do not run `migrate:fresh`, `db:wipe`, or truncate production tables.
+
+## Cache invalidation
+
+CMS saves flush `App\Support\ContentCache` keys, including:
+
+- `api.content.home`
+- `api.content.settings`
+- `api.content.seo.home`
+- `api.content.seo.website`
+- module keys for gallery, blog, FAQ, packages, and navigation
+
+After a content or SEO change, confirm `/api/seo` and `/api/seo/resolve?type=home` still return distinct titles.
 
 ## Functional smoke
 
@@ -50,17 +76,38 @@ Use before go-live and after each production deploy.
 - [ ] Homepage, About, Services, Gallery, Blog, FAQ, Contact render
 - [ ] Contact form → CRM enquiry
 - [ ] Newsletter form → subscriber row
-- [ ] Filament CMS edit reflects on site (within cache TTL / after save)
+- [ ] Filament CMS edit reflects on site after cache flush
 - [ ] `sitemap.xml` + `robots.txt` reachable
+- [ ] Trailing-slash URLs 301 to the non-slash canonical path
 - [ ] Mobile viewport check on homepage + contact
+- [ ] `/api/room-events` remains unavailable until Room Allocation is separately approved
+
+## Verification commands
+
+```bash
+curl -I https://www.balajiroyalevents.com/up
+curl -sS https://www.balajiroyalevents.com/api/seo
+curl -sS "https://www.balajiroyalevents.com/api/seo/resolve?type=home"
+curl -I https://www.balajiroyalevents.com/about/
+curl -I https://www.balajiroyalevents.com/api/room-events
+```
+
+## Rollback
+
+1. Keep the previous release directory or Git SHA.
+2. Restore that SHA on the server.
+3. Re-run `deploy/deploy.sh` without editing Nginx, DNS, or SSL.
+4. Confirm `/up`, homepage, and `/api/home`.
+5. Do not restore by wiping the production database.
 
 ## Ops
 
 - [ ] Log rotation confirmed
 - [ ] DB backup scheduled + restore tested
-- [ ] Upload disk backup (or S3) scheduled
+- [ ] Upload disk backup scheduled
 - [ ] Monitoring / uptime ping on `/up` and homepage
 - [ ] Search Console + Analytics IDs set in admin SEO settings
+- [ ] Laravel and PHP-FPM logs reviewed after deploy
 
 ## Sign-off
 

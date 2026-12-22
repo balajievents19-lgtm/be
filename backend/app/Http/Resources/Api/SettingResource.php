@@ -5,6 +5,8 @@ namespace App\Http\Resources\Api;
 use App\Models\Setting;
 use App\Support\Brand;
 use App\Support\Media\ResponsiveImageBuilder;
+use App\Support\PublicNap;
+use App\Support\PublicSocialUrl;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -46,16 +48,16 @@ class SettingResource extends JsonResource
                 'whatsapp' => $this->whatsapp,
                 'email' => $this->email,
                 'support_email' => $this->support_email,
-                'address' => $this->address,
+                'address' => PublicNap::publicAddress($this->address),
                 'google_map_embed' => $this->google_map_embed,
                 'google_reviews_url' => $this->google_reviews_url,
             ],
             'social' => [
-                'facebook' => $this->facebook,
-                'instagram' => $this->instagram,
-                'youtube' => $this->youtube,
-                'linkedin' => $this->linkedin,
-                'twitter' => $this->twitter,
+                'facebook' => PublicSocialUrl::sanitize($this->facebook),
+                'instagram' => PublicSocialUrl::sanitize($this->instagram),
+                'youtube' => PublicSocialUrl::sanitize($this->youtube),
+                'linkedin' => PublicSocialUrl::sanitize($this->linkedin),
+                'twitter' => PublicSocialUrl::sanitize($this->twitter),
             ],
             'business' => [
                 'working_hours' => $this->working_hours,

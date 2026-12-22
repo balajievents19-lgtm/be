@@ -26,7 +26,7 @@ const orderedPackages = computed(() => {
   <div class="page relative bg-white text-[#333333] max-md:pt-0 md:pt-[121px]">
     <a
       href="#main-content"
-      class="absolute left-[-10000px] top-auto z-[10001] h-px w-px overflow-hidden focus:left-2 focus:top-2 focus:h-auto focus:w-auto focus:overflow-visible focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:text-navy-500 focus:outline focus-visible:outline-2 focus-visible:outline-brand-500"
+      class="absolute left-[-10000px] top-auto z-[10001] h-px w-px overflow-hidden focus:left-2 focus:top-2 focus:h-auto focus:w-auto focus:overflow-visible focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:text-navy-500 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-brand-500"
     >
       Skip to main content
     </a>
@@ -96,11 +96,8 @@ const orderedPackages = computed(() => {
                   <h2 class="m-0 font-['Domine',Georgia,'Times_New_Roman',serif] text-xl font-normal leading-7 text-[#333]">
                     {{ pkg.name }}
                   </h2>
-                  <p
-                    v-if="pkg.price_label"
-                    class="mt-2 mb-0 text-base font-semibold text-brand-500"
-                  >
-                    {{ pkg.price_label }}
+                  <p class="mt-2 mb-0 text-base font-semibold text-brand-500">
+                    {{ pkg.price_label || 'Enquire for Pricing' }}
                   </p>
                   <p
                     v-if="pkg.summary"

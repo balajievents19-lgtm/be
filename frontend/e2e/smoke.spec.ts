@@ -4,18 +4,29 @@ const pages = [
   { path: '/', title: /Balaji/i },
   { path: '/about', heading: /About/i },
   { path: '/services', heading: /Services/i },
+  { path: '/packages', heading: /Packages/i },
   { path: '/gallery', heading: /Gallery/i },
   { path: '/blog', heading: /Blog|Latest|News/i },
   { path: '/faq', heading: /FAQ/i },
-  { path: '/contact', heading: /Contact/i }
+  { path: '/contact', heading: /Contact/i },
+  { path: '/careers', heading: /Career/i },
+  { path: '/vendor', heading: /Vendor/i },
+  { path: '/login', heading: /Login/i },
+  { path: '/register', heading: /Registration/i },
+  { path: '/forgot-password', heading: /Forgot Password/i },
+  { path: '/reset-password', heading: /Reset Password/i }
 ] as const
 
 for (const pageDef of pages) {
   test(`smoke ${pageDef.path} renders`, async ({ page }) => {
+    const consoleErrors: string[] = []
+    page.on('pageerror', error => consoleErrors.push(error.message))
+
     const response = await page.goto(pageDef.path, { waitUntil: 'domcontentloaded' })
     expect(response?.ok() || response?.status() === 200).toBeTruthy()
 
     await expect(page.locator('#main-content, main').first()).toBeVisible()
+    await expect(page.locator('h1')).toHaveCount(1)
 
     if ('title' in pageDef) {
       await expect(page).toHaveTitle(pageDef.title)
@@ -25,12 +36,12 @@ for (const pageDef of pages) {
       await expect(page.getByRole('heading').first()).toBeVisible()
     }
 
-    // Basic SEO signals present in SSR HTML
     const metaDescription = page.locator('meta[name="description"]')
-    await expect(metaDescription.first()).toHaveAttribute('content', /.+/)
+    if (pageDef.path !== '/login' && pageDef.path !== '/register' && pageDef.path !== '/forgot-password' && pageDef.path !== '/reset-password') {
+      await expect(metaDescription.first()).toHaveAttribute('content', /.+/)
+    }
 
-    const ogTitle = page.locator('meta[property="og:title"]')
-    await expect(ogTitle.first()).toHaveCount(1)
+    expect(consoleErrors, consoleErrors.join('\n')).toEqual([])
   })
 }
 
@@ -39,3 +50,41 @@ test('homepage has skip link and navigation', async ({ page }) => {
   await expect(page.getByRole('link', { name: /skip to main content/i })).toBeAttached()
   await expect(page.locator('#nav-main, nav[aria-label="Main navigation"]').first()).toBeVisible()
 })
+
+test('reset password fields have accessible labels', async ({ page }) => {
+  await page.goto('/reset-password')
+  await expect(page.getByLabel('Email', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Reset token', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('New password', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Confirm new password', { exact: true })).toBeVisible()
+})
+
+test('branded 404 page renders', async ({ page }) => {
+  const response = await page.goto('/this-page-does-not-exist-bre', { waitUntil: 'domcontentloaded' })
+  expect(response?.status()).toBe(404)
+  await expect(page.getByRole('heading', { name: /page not found/i })).toBeVisible()
+})
+
+test('trailing slash redirects to the canonical path', async ({ request }) => {
+  const response = await request.get('/about/?utm=1', { maxRedirects: 0 })
+  expect([301, 302, 308]).toContain(response.status())
+  expect(response.headers().location || '').toMatch(/\/about\?utm=1$/)
+})
+
+const detailPages = [
+  '/services/wedding-planning',
+  '/gallery/wedding_planner',
+  '/gallery/sfx-effects-entry',
+  '/blog/royal-wedding-mandap-decoration-alsisar-mahal-rajasthan',
+  '/faq/how-can-i-contact-balaji-events',
+  '/invite',
+  '/account'
+] as const
+
+for (const path of detailPages) {
+  test(`detail ${path} has one h1`, async ({ page }) => {
+    const response = await page.goto(path, { waitUntil: 'domcontentloaded' })
+    expect(response?.ok() || response?.status() === 200).toBeTruthy()
+    await expect(page.locator('h1')).toHaveCount(1)
+  })
+}

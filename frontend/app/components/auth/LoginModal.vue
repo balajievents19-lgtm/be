@@ -91,9 +91,9 @@ const uiReady = useSwiperAfterHydrate()
         </div>
 
         <div class="flex flex-1 flex-col justify-center px-6 py-8 sm:px-10">
-          <h1 class="m-0 font-['Domine',Georgia,serif] text-[28px] font-bold text-[#333]">
+          <h2 class="m-0 font-['Domine',Georgia,serif] text-[28px] font-bold text-[#333]">
             Login
-          </h1>
+          </h2>
 
           <div class="mt-5 flex flex-col gap-2 sm:flex-row">
             <a
@@ -131,24 +131,24 @@ const uiReady = useSwiperAfterHydrate()
             @submit.prevent="onSubmit"
           >
             <label class="block">
-              <span class="sr-only">Email or username</span>
+              <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">Email, username or mobile</span>
               <input
+                id="login-identifier"
                 v-model="form.login"
                 type="text"
                 required
                 autocomplete="username"
-                placeholder="Email, username or mobile"
                 class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm text-[#333] outline-none focus:border-brand-500"
               >
             </label>
             <label class="block">
-              <span class="sr-only">Password</span>
+              <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">Password</span>
               <input
+                id="login-password"
                 v-model="form.password"
                 type="password"
                 required
                 autocomplete="current-password"
-                placeholder="Password"
                 class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm text-[#333] outline-none focus:border-brand-500"
               >
             </label>

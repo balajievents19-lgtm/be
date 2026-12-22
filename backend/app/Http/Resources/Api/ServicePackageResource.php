@@ -4,6 +4,7 @@ namespace App\Http\Resources\Api;
 
 use App\Models\ServicePackage;
 use App\Support\Brand;
+use App\Support\PackagePrice;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -21,8 +22,10 @@ class ServicePackageResource extends JsonResource
             'slug' => $this->slug,
             'summary' => Brand::rewrite($this->summary),
             'description' => Brand::rewrite($this->description),
-            'price_label' => $this->price_label,
-            'price_amount' => $this->price_amount,
+            'price_label' => PackagePrice::publicLabel($this->price_label, $this->price_amount),
+            'price_amount' => PackagePrice::isConsistent($this->price_label, $this->price_amount)
+                ? $this->price_amount
+                : null,
             'currency' => $this->currency,
             'features' => $this->features ?? [],
             'is_featured' => $this->is_featured,

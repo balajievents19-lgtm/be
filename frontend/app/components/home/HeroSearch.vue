@@ -175,7 +175,7 @@ const search = async () => {
 
 <template>
   <form
-    class="banner-search relative mx-auto mb-0 w-full max-w-[570px] rounded-[3px] bg-[rgba(255,255,255,0.8)] px-[30px] pt-[30px] pb-[23px] max-[991px]:mt-6 min-[992px]:mt-8 min-[1200px]:mt-10 lg:max-w-[960px]"
+    class="banner-search relative mx-auto mb-0 w-full max-w-[570px] rounded-[3px] bg-[rgba(255,255,255,0.8)] px-4 pt-[30px] pb-[23px] max-[991px]:mt-6 max-md:pr-16 min-[400px]:px-[30px] min-[992px]:mt-8 min-[1200px]:mt-10 lg:max-w-[960px]"
     aria-label="Event inquiry"
     novalidate
     @submit.prevent="search"
@@ -220,8 +220,8 @@ const search = async () => {
           autocomplete="tel"
           maxlength="10"
           pattern="[0-9]{10}"
-          placeholder="Mobile Number (10 digits)"
-          aria-label="Mobile Number (10 digits)"
+          placeholder="Mobile number"
+          aria-label="Mobile number, 10 digits"
           :aria-invalid="Boolean(mobileHint)"
           class="box-border h-[50px] w-full rounded border border-solid border-[#b8b8b8] bg-white py-[15px] pr-2.5 pl-[38px] text-base leading-5 text-[#333] outline-none"
           @input="onMobileInput"

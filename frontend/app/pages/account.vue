@@ -282,30 +282,39 @@ const confirmThenUnlink = (provider: string) => run(async () => {
                 class="mt-4 flex flex-col gap-3"
                 @submit.prevent="submitPassword"
               >
-                <input
-                  v-model="passwordForm.current_password"
-                  type="password"
-                  required
-                  autocomplete="current-password"
-                  placeholder="Current password"
-                  class="rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
-                >
-                <input
-                  v-model="passwordForm.password"
-                  type="password"
-                  required
-                  autocomplete="new-password"
-                  placeholder="New password"
-                  class="rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
-                >
-                <input
-                  v-model="passwordForm.password_confirmation"
-                  type="password"
-                  required
-                  autocomplete="new-password"
-                  placeholder="Confirm new password"
-                  class="rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
-                >
+                <label class="block">
+                  <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">Current password</span>
+                  <input
+                    id="account-current-password"
+                    v-model="passwordForm.current_password"
+                    type="password"
+                    required
+                    autocomplete="current-password"
+                    class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
+                  >
+                </label>
+                <label class="block">
+                  <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">New password</span>
+                  <input
+                    id="account-new-password"
+                    v-model="passwordForm.password"
+                    type="password"
+                    required
+                    autocomplete="new-password"
+                    class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
+                  >
+                </label>
+                <label class="block">
+                  <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">Confirm new password</span>
+                  <input
+                    id="account-confirm-password"
+                    v-model="passwordForm.password_confirmation"
+                    type="password"
+                    required
+                    autocomplete="new-password"
+                    class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
+                  >
+                </label>
                 <button
                   type="submit"
                   class="self-start rounded-sm bg-brand-500 px-4 py-2.5 text-sm text-white disabled:opacity-60"
@@ -324,20 +333,30 @@ const confirmThenUnlink = (provider: string) => run(async () => {
                 class="mt-4 flex flex-col gap-3"
                 @submit.prevent="submitMobile"
               >
-                <input
-                  v-model="mobileForm.current_password"
-                  type="password"
-                  required
-                  placeholder="Current password"
-                  class="rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
-                >
-                <input
-                  v-model="mobileForm.phone"
-                  type="tel"
-                  required
-                  placeholder="New mobile number"
-                  class="rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
-                >
+                <label class="block">
+                  <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">Current password</span>
+                  <input
+                    id="account-mobile-password"
+                    v-model="mobileForm.current_password"
+                    type="password"
+                    required
+                    autocomplete="current-password"
+                    class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
+                  >
+                </label>
+                <label class="block">
+                  <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">New mobile number</span>
+                  <input
+                    id="account-mobile-phone"
+                    v-model="mobileForm.phone"
+                    type="tel"
+                    required
+                    inputmode="numeric"
+                    maxlength="10"
+                    autocomplete="tel"
+                    class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
+                  >
+                </label>
                 <button
                   type="submit"
                   class="self-start rounded-sm bg-brand-500 px-4 py-2.5 text-sm text-white disabled:opacity-60"
@@ -356,20 +375,28 @@ const confirmThenUnlink = (provider: string) => run(async () => {
                 class="mt-4 flex flex-col gap-3"
                 @submit.prevent="submitEmail"
               >
-                <input
-                  v-model="emailForm.current_password"
-                  type="password"
-                  required
-                  placeholder="Current password"
-                  class="rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
-                >
-                <input
-                  v-model="emailForm.email"
-                  type="email"
-                  required
-                  placeholder="New email"
-                  class="rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
-                >
+                <label class="block">
+                  <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">Current password</span>
+                  <input
+                    id="account-email-password"
+                    v-model="emailForm.current_password"
+                    type="password"
+                    required
+                    autocomplete="current-password"
+                    class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
+                  >
+                </label>
+                <label class="block">
+                  <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">New email</span>
+                  <input
+                    id="account-new-email"
+                    v-model="emailForm.email"
+                    type="email"
+                    required
+                    autocomplete="email"
+                    class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
+                  >
+                </label>
                 <button
                   type="submit"
                   class="self-start rounded-sm bg-brand-500 px-4 py-2.5 text-sm text-white disabled:opacity-60"
@@ -410,12 +437,16 @@ const confirmThenUnlink = (provider: string) => run(async () => {
                   </button>
                 </li>
               </ul>
-              <input
-                v-model="reauthPassword"
-                type="password"
-                placeholder="Confirm password to disconnect"
-                class="mt-3 w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
-              >
+              <label class="mt-3 block">
+                <span class="mb-1 block text-xs font-medium tracking-wide text-[#666] uppercase">Confirm password to disconnect</span>
+                <input
+                  id="account-reauth-password"
+                  v-model="reauthPassword"
+                  type="password"
+                  autocomplete="current-password"
+                  class="w-full rounded-sm border border-[#ddd] px-3 py-2.5 text-sm outline-none focus:border-brand-500"
+                >
+              </label>
             </div>
 
             <div class="rounded-sm border border-[#eee] bg-white p-6 sm:p-8">

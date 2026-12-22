@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\Users\UserResource;
+use App\Models\Customer;
 use App\Models\User;
 use App\Support\Rbac\AdminModules;
 use Database\Seeders\RBACSeeder;
@@ -24,6 +25,8 @@ class ProductionSecurityTest extends TestCase
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->assertHeader('Content-Security-Policy-Report-Only');
+        $this->assertStringContainsString("default-src 'self'", (string) $response->headers->get('Content-Security-Policy-Report-Only'));
     }
 
     public function test_health_endpoint_is_available_without_secrets(): void
@@ -40,7 +43,7 @@ class ProductionSecurityTest extends TestCase
 
     public function test_contact_api_response_does_not_leak_internal_fields(): void
     {
-        $customer = \App\Models\Customer::factory()->create([
+        $customer = Customer::factory()->create([
             'name' => 'Safe Lead',
             'email' => 'safe.lead@example.com',
             'phone' => '9000000111',

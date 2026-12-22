@@ -542,6 +542,7 @@ class SeoService
         Cache::forget(self::SITEMAP_CACHE_KEY);
         Cache::forget(self::GLOBAL_SCHEMA_CACHE_KEY);
         Cache::forget(ContentCache::SEO_HOME);
+        Cache::forget(ContentCache::SEO_WEBSITE);
         $this->settings = null;
         $this->metaBuilder = null;
         $this->schemaBuilder = null;

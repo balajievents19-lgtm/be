@@ -33,8 +33,10 @@ const CATEGORY_ICON_BY_SLUG: Record<string, string> = {
 
 const fetched = props.categories == null ? useGalleryCategories() : null
 
-/** Homepage shows the first 4 categories from existing API order. */
-const homepageCategories = computed(() => (props.categories ?? fetched?.data.value ?? []).slice(0, 4))
+/** Homepage shows the first 4 categories that have public photos. */
+const homepageCategories = computed(() => (props.categories ?? fetched?.data.value ?? [])
+  .filter(category => (category.image_count ?? 0) > 0)
+  .slice(0, 4))
 const featuredItems = computed(() => (props.featured ?? []).filter(item => item.image || item.thumbnail).slice(0, 8))
 const pending = computed(() => props.categories == null ? Boolean(fetched?.pending.value) : props.pending)
 const failed = computed(() => props.categories == null ? Boolean(fetched?.failed.value) : props.failed)

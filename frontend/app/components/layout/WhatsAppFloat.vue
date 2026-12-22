@@ -19,7 +19,7 @@ const href = computed(() => {
     :href="href"
     target="_blank"
     rel="noopener noreferrer"
-    class="whatsapp-float fixed right-4 bottom-20 z-[90] flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_4px_14px_rgba(0,0,0,0.22)] transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] md:right-6 md:bottom-6 md:h-14 md:w-14"
+    class="whatsapp-float fixed right-2 z-[90] flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_4px_14px_rgba(0,0,0,0.22)] transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366] max-md:bottom-[max(1rem,env(safe-area-inset-bottom))] md:right-6 md:bottom-6 md:h-14 md:w-14"
     :aria-label="`Chat with ${brandName} on WhatsApp`"
   >
     <svg
