@@ -57,12 +57,13 @@ Playwright asserts the public API stays unreadable.
 
 ## Production verification
 
-Deployed in commit `4413d7f796271f03936596a95435f01246685f84` by Deploy production run `51151323820`.
+First deployed in commit `4413d7f796271f03936596a95435f01246685f84` by Deploy production run `51151323820`. Current production commit after the report deploy is `a2ce2a116d9ee2266255c73e14b0ed1702f9c2f9`.
 
 Live on 23 December 2026:
 
 - Unauthenticated `GET https://www.balajiroyalevents.com/api/room-events` returned 401.
 - `GET https://www.balajiroyalevents.com/admin/room-allocation` redirected to `/admin/login`.
 - Public homepage, gallery, packages, and contact pages remained available.
+- After report deploy `51153042197`, homepage `/` returned 200 and `/api/room-events` still returned 401.
 
 Live Filament create/edit was not exercised because no admin session was used. WhatsApp Business sending was not claimed.

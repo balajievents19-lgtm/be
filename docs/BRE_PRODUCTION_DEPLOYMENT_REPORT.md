@@ -1,9 +1,10 @@
 # Balaji Royal Events — Production deployment report
 
 **Date:** 23 December 2026  
-**Commit:** `4413d7f796271f03936596a95435f01246685f84`  
-**Deploy run:** `51151323820`  
-**CI run:** `51151324160`  
+**Current production commit:** `a2ce2a116d9ee2266255c73e14b0ed1702f9c2f9`  
+**Current deploy run:** `51153042197`  
+**Application deploy that first published Room Allocation:** `4413d7f7` / `51151323820`  
+**CI run:** `51153042131`  
 **Site:** https://www.balajiroyalevents.com/
 
 ## Result

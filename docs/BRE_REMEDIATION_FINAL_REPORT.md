@@ -2,10 +2,11 @@
 
 **Date:** 23 December 2026  
 **Repository:** `C:/laragon/www/be`  
-**Branch / deployed commit:** `main` / `4413d7f796271f03936596a95435f01246685f84`  
+**Branch / deployed commit:** `main` / `a2ce2a116d9ee2266255c73e14b0ed1702f9c2f9`  
 **Production:** https://www.balajiroyalevents.com/  
-**Deploy run:** https://github.com/balajievents19-lgtm/be/actions/runs/51151323820  
-**CI run:** https://github.com/balajievents19-lgtm/be/actions/runs/51151324160
+**Application deploy run:** https://github.com/balajievents19-lgtm/be/actions/runs/51151323820 (`4413d7f7`)  
+**Current production deploy run:** https://github.com/balajievents19-lgtm/be/actions/runs/51153042197 (`a2ce2a11`)  
+**CI run:** https://github.com/balajievents19-lgtm/be/actions/runs/51153042131
 
 This report closes the original 35 findings in `docs/BRE_FINAL_FINDINGS_REGISTER.csv`. Finding identities are unchanged. Unverified owner, account, or server items are not marked fixed.
 
@@ -119,7 +120,7 @@ GitHub Actions for `4413d7f7`:
 
 The frontend CI production build now succeeds on a clean checkout. `frontend/tests/unit/rootTsconfig.test.ts` fails if the root tsconfig again uses solution-style `.nuxt` references.
 
-## 7. Live URLs verified after `4413d7f7`
+## 7. Live URLs verified after `4413d7f7` and reconfirmed after `a2ce2a11`
 
 | URL | Result |
 |---|---|
