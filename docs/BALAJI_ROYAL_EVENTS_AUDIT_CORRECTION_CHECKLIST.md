@@ -12,7 +12,7 @@ Status values: Fixed · Already fixed · Not reproducible · Blocked by missing 
 | BRE-SEO-001 | Blog canonicals point to a non-resolving domain | Fixed | Canonical sanitizer rewrites off-site or stale-slug blog canonicals to `https://www.balajiroyalevents.com/blog/{slug}`. Production CMS rows are corrected by migration. |
 | BRE-FE-001 | Homepage event cards link to missing services | Fixed | Unpublished `/services/{slug}` links are rewritten to `/services`. Birthday and Corporate pages were not invented. |
 | BRE-SEO-002 | Apex host serves a duplicate site | Fixed | Application 301 from `balajiroyalevents.com` to `https://www.balajiroyalevents.com`. Nginx site files were not edited. |
-| BRE-CNT-001 | Public phone and address are inconsistent | Fixed / Blocked | Official public phone `+91 9672155556` replaces `9462577065` in public CMS, seeders, and fallbacks. Street address remains owner-blocked because Golai Mod and Ward No.22 still conflict. |
+| BRE-CNT-001 | Public phone and address are inconsistent | Fixed / Blocked | Official public phone `+91 9672155556` replaces `9462577065` in public CMS, seeders, fallbacks, and remaining team-member records. Street address remains owner-blocked because Golai Mod and Ward No.22 still conflict. |
 | BRE-BE-001 | Newsletter resubmit reactivates any existing subscriber | Fixed | Unsubscribed emails now receive HTTP 409 and stay unsubscribed. |
 | BRE-FE-002 | Blog API failure is rendered as 404 | Fixed | 404 is thrown only when the post is genuinely missing. |
 | BRE-FE-003 | Gallery category errors use “not found” copy | Fixed | Temporary failures now use load-failure copy. |
