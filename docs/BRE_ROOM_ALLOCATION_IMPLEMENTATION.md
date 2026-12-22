@@ -54,3 +54,15 @@ No WhatsApp Business API credential is configured. Staff use the generated `wa.m
 - allocation CSV export
 
 Playwright asserts the public API stays unreadable.
+
+## Production verification
+
+Deployed in commit `4413d7f796271f03936596a95435f01246685f84` by Deploy production run `51151323820`.
+
+Live on 23 December 2026:
+
+- Unauthenticated `GET https://www.balajiroyalevents.com/api/room-events` returned 401.
+- `GET https://www.balajiroyalevents.com/admin/room-allocation` redirected to `/admin/login`.
+- Public homepage, gallery, packages, and contact pages remained available.
+
+Live Filament create/edit was not exercised because no admin session was used. WhatsApp Business sending was not claimed.
