@@ -92,7 +92,14 @@ jobs:
           set -euo pipefail
           node -v
           pnpm -v
-          pnpm run build
+          if ! pnpm run build > build.log 2>&1; then
+            echo "----- frontend build log -----"
+            cat build.log
+            tail -n 40 build.log | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit 1
+          fi
           test -f .output/server/index.mjs
 
   deploy:
