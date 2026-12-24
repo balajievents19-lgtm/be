@@ -117,8 +117,8 @@ test('phone and WhatsApp clicks send GA4 conversion events', async ({ page }) =>
       link.addEventListener('click', event => event.preventDefault())
     })
   })
-  await page.locator('a[href^="tel:"]').first().click()
-  await page.locator('a[href*="wa.me"]').first().click()
+  await page.locator('a[href^="tel:"]:visible').first().click()
+  await page.locator('a[href*="wa.me"]:visible').first().click()
   const events = await page.evaluate(() => {
     const dataLayer = (window as Window & { dataLayer?: unknown[] }).dataLayer || []
     return dataLayer
