@@ -5,12 +5,14 @@ namespace App\Filament\Resources\RoomAllocations;
 use App\Filament\Clusters\RoomAllocationCluster;
 use App\Filament\Resources\RoomAllocations\Pages\ListRoomAllocations;
 use App\Filament\Resources\RoomAllocations\Pages\ViewRoomAllocation;
+use App\Filament\Resources\RoomAllocations\Schemas\RoomAllocationInfolist;
 use App\Models\RoomAllocation;
 use App\Support\RoomAllocation\RoomWhatsAppFallback;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -34,6 +36,11 @@ class RoomAllocationResource extends Resource
     protected static ?string $recordTitleAttribute = 'allocation_reference';
 
     protected static string|UnitEnum|null $navigationGroup = null;
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return RoomAllocationInfolist::configure($schema);
+    }
 
     public static function table(Table $table): Table
     {
@@ -74,7 +81,7 @@ class RoomAllocationResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()->with(['event', 'guest', 'rooms.room']);
+        $query = parent::getEloquentQuery()->with(['event', 'guest', 'rooms.hotel', 'rooms.room', 'audits.user']);
         $user = Auth::user();
         if ($user === null) {
             return $query->whereRaw('1 = 0');

@@ -66,7 +66,7 @@ class RoomAllocation extends Model
 
     public function audits(): HasMany
     {
-        return $this->hasMany(RoomAllocationAudit::class, 'allocation_id');
+        return $this->hasMany(RoomAllocationAudit::class, 'allocation_id')->orderBy('id');
     }
 
     public function currentReceipt(): ?RoomAllocationReceipt

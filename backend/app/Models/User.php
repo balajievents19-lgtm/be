@@ -68,6 +68,8 @@ class User extends Authenticatable implements FilamentUser
             \App\Support\Rbac\AdminModules::ROLE_LEAD_MANAGER,
             \App\Support\Rbac\AdminModules::ROLE_NEWSLETTER_MANAGER,
             \App\Support\Rbac\AdminModules::ROLE_STAFF_MEMBER,
+            \App\Support\Rbac\AdminModules::ROLE_ROOM_ALLOCATION_MANAGER,
+            \App\Support\Rbac\AdminModules::ROLE_ROOM_RECEPTION,
             ...\App\Support\Rbac\AdminModules::SPECIALIST_ROLES,
         ]);
     }

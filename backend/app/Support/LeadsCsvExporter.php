@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\ContactInquiryPriority;
 use App\Enums\ContactInquiryStatus;
 use App\Models\ContactInquiry;
+use App\Support\Analytics\AnalyticsClock;
 use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -61,10 +62,10 @@ final class LeadsCsvExporter
             $status,
             $priority,
             (string) ($lead->assignee?->name ?? ''),
-            $lead->follow_up_at?->format('Y-m-d H:i') ?? '',
+            AnalyticsClock::csvDateTime($lead->follow_up_at),
             (string) ($lead->message ?? ''),
             (string) ($lead->admin_notes ?? ''),
-            $lead->created_at?->format('Y-m-d H:i') ?? '',
+            AnalyticsClock::csvDateTime($lead->created_at),
         ];
     }
 
@@ -93,7 +94,7 @@ final class LeadsCsvExporter
      */
     public static function download(iterable $leads, ?string $filename = null): StreamedResponse
     {
-        $filename ??= 'leads-'.now()->format('Y-m-d-His').'.csv';
+        $filename ??= 'leads-'.AnalyticsClock::now()->format('Y-m-d-His').'.csv';
         $rows = Collection::make($leads)->values();
 
         return response()->streamDownload(function () use ($rows): void {

@@ -1,5 +1,5 @@
 import { absolutizeSeoMediaUrls, toAbsoluteSeoMediaUrl } from '~/utils/publicMediaUrl'
-import { resolvedSeoDescription } from '~/utils/seoFallback'
+import { fallbackCanonical, resolvedSeoDescription, resolvedSeoTitle } from '~/utils/seoFallback'
 
 export interface SeoMetaPayload {
   title?: string | null
@@ -70,6 +70,8 @@ export const usePageSeo = async (options: UsePageSeoOptions) => {
   const failed = useState(`seo-resolve-failed-${cacheKey}`, () => false)
   const payload = useState<SeoResolvePayload>(`${cacheKey}:payload`, () => emptyPayload())
   const requestOrigin = useRequestURL().origin
+  const route = useRoute()
+  const fallbackPath = options.path || route.path
 
   const seoOrigin = computed(() => {
     const canonical = payload.value.meta?.canonical
@@ -100,12 +102,12 @@ export const usePageSeo = async (options: UsePageSeoOptions) => {
 
   // Register BEFORE fetch — Nuxt 4 loses instance context after async resume.
   useSeoMeta({
-    title: () => meta.value.title || 'Balaji Royal Events',
+    title: () => resolvedSeoTitle(meta.value.title, options.title),
     description: () => resolvedSeoDescription(meta.value.description, options.description),
     robots: () => meta.value.robots || undefined,
-    ogTitle: () => meta.value.open_graph?.title || meta.value.title || undefined,
+    ogTitle: () => meta.value.open_graph?.title || resolvedSeoTitle(meta.value.title, options.title),
     ogDescription: () => resolvedSeoDescription(meta.value.open_graph?.description || meta.value.description, options.description),
-    ogUrl: () => meta.value.open_graph?.url || meta.value.canonical || undefined,
+    ogUrl: () => meta.value.open_graph?.url || meta.value.canonical || fallbackCanonical(fallbackPath),
     ogType: () => {
       const type = meta.value.open_graph?.type
       return type === 'article' ? 'article' : 'website'
@@ -121,7 +123,7 @@ export const usePageSeo = async (options: UsePageSeoOptions) => {
         ? card
         : 'summary_large_image'
     },
-    twitterTitle: () => meta.value.twitter?.title || meta.value.title || undefined,
+    twitterTitle: () => meta.value.twitter?.title || resolvedSeoTitle(meta.value.title, options.title),
     twitterDescription: () => resolvedSeoDescription(meta.value.twitter?.description || meta.value.description, options.description),
     twitterImage: () => {
       const image = meta.value.twitter?.image || meta.value.image || undefined
@@ -130,7 +132,7 @@ export const usePageSeo = async (options: UsePageSeoOptions) => {
   })
 
   useHead(() => {
-    const canonical = meta.value.canonical
+    const canonical = meta.value.canonical || fallbackCanonical(fallbackPath)
     const keywords = meta.value.keywords
     const script = options.skipSchema
       ? []

@@ -56,10 +56,32 @@ export const laravelFetch = <T>(
 
   const skipStorageRewrite = /\/seo(?:\/|\?|$)/.test(String(url))
 
-  return $fetch<T>(url, {
+  const request = (): Promise<T> => $fetch<T>(url, {
     ...opts,
     headers
-  }).then((payload) => {
+  }) as Promise<T>
+
+  const run = async (): Promise<T> => {
+    try {
+      return await request()
+    } catch (error) {
+      const status = Number(
+        (error as { statusCode?: number, status?: number, response?: { status?: number } })?.statusCode
+        ?? (error as { status?: number })?.status
+        ?? (error as { response?: { status?: number } })?.response?.status
+        ?? 0
+      )
+
+      if (import.meta.server && status === 429) {
+        await new Promise(resolve => setTimeout(resolve, 400))
+        return await request()
+      }
+
+      throw error
+    }
+  }
+
+  return run().then((payload) => {
     if (skipStorageRewrite) {
       return payload
     }

@@ -85,10 +85,12 @@ class ContactInquiryInfolist
                             ->placeholder('Unassigned'),
                         TextEntry::make('follow_up_at')
                             ->label('Follow-up At')
+                            ->timezone('Asia/Kolkata')
                             ->dateTime('d M Y H:i')
                             ->placeholder('—'),
                         TextEntry::make('created_at')
                             ->label('Received')
+                            ->timezone('Asia/Kolkata')
                             ->dateTime('d M Y H:i')
                             ->placeholder('—'),
                     ]),

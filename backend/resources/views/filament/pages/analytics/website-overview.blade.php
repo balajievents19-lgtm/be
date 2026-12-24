@@ -101,7 +101,7 @@
         </x-filament::section>
 
         <x-filament::section>
-            <x-slot name="heading">Daily visitor trends</x-slot>
+            <x-slot name="heading">Daily visitor trends (IST)</x-slot>
             <table style="width:100%; border-collapse: collapse; font-size: 0.875rem;">
                 <thead>
                     <tr>
@@ -119,6 +119,30 @@
                         </tr>
                     @empty
                         <tr><td colspan="3" style="padding: 0.6rem 0;">No daily trend data in this range.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </x-filament::section>
+
+        <x-filament::section>
+            <x-slot name="heading">Hourly visitor trends (IST)</x-slot>
+            <table style="width:100%; border-collapse: collapse; font-size: 0.875rem;">
+                <thead>
+                    <tr>
+                        <th style="text-align:left; padding: 0.4rem 0;">Hour</th>
+                        <th style="text-align:left; padding: 0.4rem 0;">Visitors</th>
+                        <th style="text-align:left; padding: 0.4rem 0;">Page views</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($overview['hourly_trends'] as $row)
+                        <tr>
+                            <td style="padding: 0.4rem 0; border-top: 1px solid rgba(0,0,0,.06);">{{ $row->hour }}</td>
+                            <td style="padding: 0.4rem 0; border-top: 1px solid rgba(0,0,0,.06);">{{ $row->visitors }}</td>
+                            <td style="padding: 0.4rem 0; border-top: 1px solid rgba(0,0,0,.06);">{{ $row->page_views }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="3" style="padding: 0.6rem 0;">No hourly trend data in this range.</td></tr>
                     @endforelse
                 </tbody>
             </table>

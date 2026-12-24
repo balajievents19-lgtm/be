@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AnalyticsSession;
 use App\Models\User;
 use App\Support\Analytics\AnalyticsAccess;
+use App\Support\Analytics\AnalyticsClock;
 use App\Support\Analytics\AnalyticsQueryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,8 +31,8 @@ class AdminAnalyticsController extends Controller
                 'browser' => $session->browser,
                 'operating_system' => $session->operating_system,
                 'location' => $session->approximateLocation(),
-                'started_at' => $session->started_at,
-                'last_activity_at' => $session->last_activity_at,
+                'started_at' => AnalyticsClock::toIsoIst($session->started_at),
+                'last_activity_at' => AnalyticsClock::toIsoIst($session->last_activity_at),
                 'online' => $session->isOnline(),
             ]);
 
@@ -77,9 +78,21 @@ class AdminAnalyticsController extends Controller
     {
         $this->authorizeAnalytics($request);
 
+        $session = $analytics->sessionDetails($analyticsSession->id);
+
+        if (is_array($session)) {
+            $session['started_at'] = AnalyticsClock::toIsoIst($session['started_at'] ?? null);
+            $session['last_activity_at'] = AnalyticsClock::toIsoIst($session['last_activity_at'] ?? null);
+            $session['pages'] = array_map(function (array $page): array {
+                $page['entered_at'] = AnalyticsClock::toIsoIst($page['entered_at'] ?? null);
+
+                return $page;
+            }, $session['pages'] ?? []);
+        }
+
         return response()->json([
             'source' => 'first-party',
-            'session' => $analytics->sessionDetails($analyticsSession->id),
+            'session' => $session,
         ]);
     }
 

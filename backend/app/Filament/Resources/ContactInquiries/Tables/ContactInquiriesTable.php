@@ -84,15 +84,17 @@ class ContactInquiriesTable
                         : (ContactInquiryPriority::tryFrom((string) $state)?->color() ?? 'gray')),
                 TextColumn::make('follow_up_at')
                     ->label('Follow-up')
+                    ->timezone('Asia/Kolkata')
                     ->dateTime('d M Y H:i')
                     ->sortable()
                     ->placeholder('—')
-                    ->tooltip(fn (ContactInquiry $record): ?string => $record->follow_up_at?->format('d M Y H:i')),
+                    ->tooltip(fn (ContactInquiry $record): ?string => \App\Support\Analytics\AnalyticsClock::format($record->follow_up_at)),
                 TextColumn::make('created_at')
                     ->label('Received')
+                    ->timezone('Asia/Kolkata')
                     ->dateTime('d M Y')
                     ->sortable()
-                    ->tooltip(fn ($record): ?string => $record->created_at?->format('d M Y H:i')),
+                    ->tooltip(fn ($record): ?string => \App\Support\Analytics\AnalyticsClock::format($record->created_at)),
                 TextColumn::make('email')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true)

@@ -2,7 +2,7 @@
     <div wire:poll.10s>
         <p class="fi-section-header-description" style="margin-bottom: 1.25rem;">
             First-party anonymous analytics. Google Analytics 4 remains a separate data source and is not mixed into these figures.
-            Visitors are marked offline after 60 seconds without a heartbeat.
+            Visitors are marked offline after 60 seconds without a heartbeat. Dates and times use Indian Standard Time (Asia/Kolkata).
         </p>
 
         @php($summary = $this->getSummary())
@@ -43,7 +43,7 @@
                         <div><dt style="opacity:.7;">Approximate Location</dt><dd style="font-weight:600; margin:0;">{{ $details['location'] }}</dd></div>
                         <div><dt style="opacity:.7;">Referrer source</dt><dd style="font-weight:600; margin:0;">{{ $details['referrer_domain'] }}</dd></div>
                         <div><dt style="opacity:.7;">Session duration</dt><dd style="font-weight:600; margin:0;">{{ $this->formatDuration((int) $details['duration_seconds']) }}</dd></div>
-                        <div><dt style="opacity:.7;">Session start</dt><dd style="font-weight:600; margin:0;">{{ optional($details['started_at'])->toDayDateTimeString() }}</dd></div>
+                        <div><dt style="opacity:.7;">Session start</dt><dd style="font-weight:600; margin:0;">{{ \App\Support\Analytics\AnalyticsClock::format($details['started_at'] ?? null) ?: '—' }}</dd></div>
                         <div><dt style="opacity:.7;">Last active</dt><dd style="font-weight:600; margin:0;">{{ optional($details['last_activity_at'])->diffForHumans() }}</dd></div>
                     </dl>
 
@@ -65,7 +65,7 @@
                                         <td style="padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.06);">{{ $page['sequence'] }}</td>
                                         <td style="padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.06);">{{ $page['path'] }}</td>
                                         <td style="padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.06);">{{ $page['title'] ?: '—' }}</td>
-                                        <td style="padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.06);">{{ optional($page['entered_at'])->toDayDateTimeString() }}</td>
+                                        <td style="padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.06);">{{ \App\Support\Analytics\AnalyticsClock::format($page['entered_at'] ?? null) ?: '—' }}</td>
                                         <td style="padding: 0.5rem; border-bottom: 1px solid rgba(0,0,0,.06);">{{ $this->formatDuration((int) $page['duration_seconds']) }}</td>
                                     </tr>
                                 @empty

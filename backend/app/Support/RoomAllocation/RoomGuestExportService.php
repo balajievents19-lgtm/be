@@ -56,8 +56,8 @@ final class RoomGuestExportService
                     $guest->id_proof_type,
                     $guest->id_proof_last4,
                     $guest->id_checked ? '1' : '0',
-                    optional($guest->checked_in_at)?->toDateTimeString(),
-                    optional($guest->checked_out_at)?->toDateTimeString(),
+                    \App\Support\Analytics\AnalyticsClock::csvDateTime($guest->checked_in_at),
+                    \App\Support\Analytics\AnalyticsClock::csvDateTime($guest->checked_out_at),
                 ]);
             });
 

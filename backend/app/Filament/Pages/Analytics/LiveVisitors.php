@@ -102,7 +102,8 @@ class LiveVisitors extends Page implements HasTable
                     ->formatStateUsing(fn (?string $state, AnalyticsSession $record): string => $record->approximateLocation()),
                 TextColumn::make('started_at')
                     ->label('Session Start')
-                    ->dateTime()
+                    ->timezone('Asia/Kolkata')
+                    ->dateTime('d M Y H:i')
                     ->sortable(),
                 TextColumn::make('last_activity_at')
                     ->label('Last Active')

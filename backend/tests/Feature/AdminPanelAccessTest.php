@@ -69,4 +69,25 @@ class AdminPanelAccessTest extends TestCase
 
         $this->assertTrue($manager->canAccessPanel($panel));
     }
+
+    public function test_room_allocation_roles_can_access_panel_when_not_on_allowlist(): void
+    {
+        $this->seed(RBACSeeder::class);
+
+        putenv('ADMIN_EMAILS=admin@balaji.test');
+        $_ENV['ADMIN_EMAILS'] = 'admin@balaji.test';
+        $_SERVER['ADMIN_EMAILS'] = 'admin@balaji.test';
+        config(['auth.admin_emails' => 'admin@balaji.test']);
+
+        $manager = User::factory()->create(['email' => 'rooms.manager@example.com']);
+        $manager->assignRole(AdminModules::ROLE_ROOM_ALLOCATION_MANAGER);
+
+        $reception = User::factory()->create(['email' => 'rooms.reception@example.com']);
+        $reception->assignRole(AdminModules::ROLE_ROOM_RECEPTION);
+
+        $panel = Mockery::mock(Panel::class);
+
+        $this->assertTrue($manager->canAccessPanel($panel));
+        $this->assertTrue($reception->canAccessPanel($panel));
+    }
 }

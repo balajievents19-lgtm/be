@@ -146,7 +146,7 @@ class LeadsFollowUpTest extends TestCase
             ->assertTableColumnExists('follow_up_at')
             ->assertTableFilterExists('follow_up_at')
             ->assertTableFilterExists('follow_up_range')
-            ->assertSee('01 Oct 2026 11:15')
+            ->assertSee('01 Oct 2026 16:45')
             ->assertTableActionExists('view')
             ->assertTableActionExists('edit')
             ->assertTableActionExists('call')
@@ -286,7 +286,7 @@ class LeadsFollowUpTest extends TestCase
         $csv = LeadsCsvExporter::toCsv([$lead]);
 
         $this->assertStringContainsString('Follow-up At', $csv);
-        $this->assertStringContainsString('2026-09-05 13:20', $csv);
+        $this->assertStringContainsString('2026-09-05 18:50', $csv);
         $this->assertStringContainsString('Follow Up', $csv);
         $this->assertStringContainsString('High', $csv);
     }

@@ -34,9 +34,11 @@ return [
     |--------------------------------------------------------------------------
     |
     | Finite on purpose — not unlimited. Sized for concurrent Nuxt SSR
-    | fan-out (settings + navigation + SEO + page content), not public abuse.
+    | fan-out (settings + navigation + SEO + page content) and sitemap crawls,
+    | not public abuse. A floor of 1200/min keeps HTML renders from exhausting
+    | the trusted SSR quota and falling back to generic metadata.
     |
     */
-    'rate_limit_per_minute' => (int) env('SSR_INTERNAL_RATE_LIMIT', 300),
+    'rate_limit_per_minute' => max(1200, (int) env('SSR_INTERNAL_RATE_LIMIT', 1200)),
 
 ];

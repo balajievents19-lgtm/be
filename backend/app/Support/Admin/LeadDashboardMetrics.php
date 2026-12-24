@@ -6,7 +6,7 @@ use App\Enums\ContactInquiryPriority;
 use App\Enums\ContactInquiryStatus;
 use App\Models\ContactInquiry;
 use App\Models\User;
-use Carbon\CarbonImmutable;
+use App\Support\Analytics\AnalyticsClock;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -58,15 +58,15 @@ final class LeadDashboardMetrics
      */
     public function applyCreatedAtPeriod(Builder $query): Builder
     {
-        $now = CarbonImmutable::now();
+        $now = AnalyticsClock::now();
 
         return match ($this->period) {
-            self::PERIOD_TODAY => $query->whereDate('created_at', $now->toDateString()),
-            self::PERIOD_7D => $query->where('created_at', '>=', $now->subDays(7)->startOfDay()),
-            self::PERIOD_30D => $query->where('created_at', '>=', $now->subDays(30)->startOfDay()),
+            self::PERIOD_TODAY => $query->whereBetween('created_at', AnalyticsClock::utcDayRange(AnalyticsClock::today())),
+            self::PERIOD_7D => $query->where('created_at', '>=', $now->copy()->subDays(7)->startOfDay()->utc()),
+            self::PERIOD_30D => $query->where('created_at', '>=', $now->copy()->subDays(30)->startOfDay()->utc()),
             self::PERIOD_MONTH => $query
-                ->where('created_at', '>=', $now->startOfMonth())
-                ->where('created_at', '<=', $now->endOfMonth()),
+                ->where('created_at', '>=', AnalyticsClock::startOfIstMonthUtc())
+                ->where('created_at', '<=', AnalyticsClock::endOfIstMonthUtc()),
             default => $query,
         };
     }

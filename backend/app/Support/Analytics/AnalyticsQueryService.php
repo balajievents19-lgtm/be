@@ -7,7 +7,6 @@ use App\Models\AnalyticsSession;
 use App\Models\AnalyticsVisitor;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 final class AnalyticsQueryService
 {
@@ -16,7 +15,7 @@ final class AnalyticsQueryService
      */
     public function liveSummary(): array
     {
-        $todayStart = now()->startOfDay();
+        $todayStart = AnalyticsClock::todayStartUtc();
 
         return [
             'active_visitors' => AnalyticsSession::query()->online()->distinct('analytics_visitor_id')->count('analytics_visitor_id'),
@@ -76,17 +75,27 @@ final class AnalyticsQueryService
         $pageViews = AnalyticsPageView::query()->whereBetween('entered_at', [$start, $end]);
 
         $daily = AnalyticsPageView::query()
-            ->selectRaw($this->dateExpression('entered_at').' as day')
+            ->selectRaw(AnalyticsClock::dateExpression('entered_at').' as day')
             ->selectRaw('COUNT(*) as page_views')
             ->selectRaw('COUNT(DISTINCT analytics_visitor_id) as visitors')
             ->whereBetween('entered_at', [$start, $end])
-            ->groupByRaw($this->dateExpression('entered_at'))
+            ->groupByRaw(AnalyticsClock::dateExpression('entered_at'))
             ->orderBy('day')
             ->get();
 
+        $hourly = AnalyticsPageView::query()
+            ->selectRaw(AnalyticsClock::hourExpression('entered_at').' as hour')
+            ->selectRaw('COUNT(*) as page_views')
+            ->selectRaw('COUNT(DISTINCT analytics_visitor_id) as visitors')
+            ->whereBetween('entered_at', [$start, $end])
+            ->groupByRaw(AnalyticsClock::hourExpression('entered_at'))
+            ->orderBy('hour')
+            ->get();
+
         return [
-            'from' => $start->toDateString(),
-            'to' => $end->toDateString(),
+            'from' => AnalyticsClock::istDate($start),
+            'to' => AnalyticsClock::istDate($end),
+            'timezone' => AnalyticsClock::TIMEZONE,
             'total_visitors' => (clone $sessions)->count(),
             'unique_visitors' => (clone $sessions)->distinct('analytics_visitor_id')->count('analytics_visitor_id'),
             'page_views' => (clone $pageViews)->count(),
@@ -115,8 +124,9 @@ final class AnalyticsQueryService
                 ->orderByDesc('sessions')
                 ->get(),
             'daily_trends' => $daily,
+            'hourly_trends' => $hourly,
             'source_label' => 'First-party analytics',
-            'ga4_note' => 'Google Analytics 4 is a separate data source and is not mixed into these totals.',
+            'ga4_note' => 'Google Analytics 4 is a separate data source and is not mixed into these totals. Dates and times use Indian Standard Time (Asia/Kolkata).',
         ];
     }
 
@@ -129,6 +139,7 @@ final class AnalyticsQueryService
         $search = trim((string) $search);
 
         return match ($type) {
+            'hourly' => $this->periodRows('hourly', $start, $end, $search),
             'weekly' => $this->periodRows('weekly', $start, $end, $search),
             'monthly' => $this->periodRows('monthly', $start, $end, $search),
             'pages' => $this->pageRows($start, $end, $search),
@@ -139,18 +150,13 @@ final class AnalyticsQueryService
     }
 
     /**
+     * UTC instants covering the requested Indian calendar range.
+     *
      * @return array{0: Carbon, 1: Carbon}
      */
     public function range(?string $from, ?string $to): array
     {
-        $end = $to ? Carbon::parse($to)->endOfDay() : now()->endOfDay();
-        $start = $from ? Carbon::parse($from)->startOfDay() : $end->copy()->subDays(29)->startOfDay();
-
-        if ($start->gt($end)) {
-            [$start, $end] = [$end->copy()->startOfDay(), $start->copy()->endOfDay()];
-        }
-
-        return [$start, $end];
+        return AnalyticsClock::utcRange($from, $to);
     }
 
     public function formatDuration(int $seconds): string
@@ -168,9 +174,10 @@ final class AnalyticsQueryService
     private function periodRows(string $period, Carbon $start, Carbon $end, string $search): Collection
     {
         $expression = match ($period) {
-            'weekly' => $this->weekExpression('started_at'),
-            'monthly' => $this->monthExpression('started_at'),
-            default => $this->dateExpression('started_at'),
+            'hourly' => AnalyticsClock::hourExpression('started_at'),
+            'weekly' => AnalyticsClock::weekExpression('started_at'),
+            'monthly' => AnalyticsClock::monthExpression('started_at'),
+            default => AnalyticsClock::dateExpression('started_at'),
         };
 
         $rows = AnalyticsSession::query()
@@ -253,26 +260,5 @@ final class AnalyticsQueryService
         }
 
         return $rows->filter(fn (object $row): bool => str_contains(strtolower((string) $row->referrer), strtolower($search)))->values();
-    }
-
-    private function dateExpression(string $column): string
-    {
-        return DB::connection()->getDriverName() === 'sqlite'
-            ? "date({$column})"
-            : "DATE({$column})";
-    }
-
-    private function weekExpression(string $column): string
-    {
-        return DB::connection()->getDriverName() === 'sqlite'
-            ? "strftime('%Y-%W', {$column})"
-            : "DATE_FORMAT({$column}, '%x-%v')";
-    }
-
-    private function monthExpression(string $column): string
-    {
-        return DB::connection()->getDriverName() === 'sqlite'
-            ? "strftime('%Y-%m', {$column})"
-            : "DATE_FORMAT({$column}, '%Y-%m')";
     }
 }

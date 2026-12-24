@@ -3,6 +3,7 @@
 namespace App\Filament\Pages\Analytics;
 
 use App\Support\Analytics\AnalyticsAccess;
+use App\Support\Analytics\AnalyticsClock;
 use App\Support\Analytics\AnalyticsQueryService;
 use BackedEnum;
 use Filament\Pages\Page;
@@ -46,8 +47,8 @@ class VisitorReports extends Page
 
     public function mount(): void
     {
-        $this->toDate = now()->toDateString();
-        $this->fromDate = now()->subDays(29)->toDateString();
+        $this->toDate = AnalyticsClock::today();
+        $this->fromDate = AnalyticsClock::now()->subDays(29)->toDateString();
     }
 
     public function updatedReportType(): void
@@ -102,7 +103,7 @@ class VisitorReports extends Page
             $this->search,
         );
 
-        $filename = 'visitor-report-'.$this->reportType.'-'.now()->format('Ymd-His').'.csv';
+        $filename = 'visitor-report-'.$this->reportType.'-'.AnalyticsClock::now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($rows): void {
             $handle = fopen('php://output', 'w');
@@ -133,7 +134,7 @@ class VisitorReports extends Page
             'pages' => ['Page', 'Page views', 'Unique visitors', 'Average seconds'],
             'devices' => ['Device', 'Sessions', 'Unique visitors'],
             'referrers' => ['Referrer', 'Sessions', 'Unique visitors'],
-            default => ['Period', 'Sessions', 'Unique visitors', 'Page views', 'Average session seconds'],
+            default => ['Period (IST)', 'Sessions', 'Unique visitors', 'Page views', 'Average session seconds'],
         };
     }
 

@@ -46,8 +46,8 @@ final class RoomAllocationReportService
                             optional($allocation->stay_from)?->toDateString(),
                             optional($allocation->stay_to)?->toDateString(),
                             $allocation->status?->value,
-                            optional($allocation->guest?->checked_in_at)?->toDateTimeString(),
-                            optional($allocation->guest?->checked_out_at)?->toDateTimeString(),
+                            \App\Support\Analytics\AnalyticsClock::csvDateTime($allocation->guest?->checked_in_at),
+                            \App\Support\Analytics\AnalyticsClock::csvDateTime($allocation->guest?->checked_out_at),
                         ]);
                     }
                 });

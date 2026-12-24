@@ -2,7 +2,7 @@
     @php($report = $this->getReport())
 
     <p class="fi-section-header-description" style="margin-bottom: 1.25rem;">
-        First-party visitor reports. Google Analytics 4 is a separate data source and is not included in these exports.
+        First-party visitor reports. Google Analytics 4 is a separate data source and is not included in these exports. Dates use Indian Standard Time (Asia/Kolkata).
     </p>
 
     <div style="display:flex; flex-wrap:wrap; gap: 0.75rem; align-items:end; margin-bottom: 1.25rem;">
@@ -10,6 +10,7 @@
             <span style="display:block; margin-bottom: 0.25rem; opacity:.7;">Report</span>
             <select wire:model.live="reportType" style="border:1px solid rgba(0,0,0,.15); border-radius: 0.5rem; padding: 0.4rem 0.6rem;">
                 <option value="daily">Daily reports</option>
+                <option value="hourly">Hourly reports</option>
                 <option value="weekly">Weekly reports</option>
                 <option value="monthly">Monthly reports</option>
                 <option value="pages">Page performance reports</option>

@@ -3,6 +3,7 @@
 namespace App\Filament\Pages\Analytics;
 
 use App\Support\Analytics\AnalyticsAccess;
+use App\Support\Analytics\AnalyticsClock;
 use App\Support\Analytics\AnalyticsQueryService;
 use BackedEnum;
 use Filament\Pages\Page;
@@ -36,8 +37,8 @@ class WebsiteOverview extends Page
 
     public function mount(): void
     {
-        $this->toDate = now()->toDateString();
-        $this->fromDate = now()->subDays(29)->toDateString();
+        $this->toDate = AnalyticsClock::today();
+        $this->fromDate = AnalyticsClock::now()->subDays(29)->toDateString();
     }
 
     /**

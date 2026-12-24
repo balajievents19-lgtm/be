@@ -33,6 +33,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
 class RoomEventGuestResource extends Resource
@@ -93,7 +94,7 @@ class RoomEventGuestResource extends Resource
                 TextColumn::make('total_persons')->label('Persons'),
                 TextColumn::make('allocation_status')->badge(),
                 IconColumn::make('id_checked')->boolean(),
-                TextColumn::make('checked_in_at')->dateTime()->toggleable(),
+                TextColumn::make('checked_in_at')->timezone('Asia/Kolkata')->dateTime('d M Y H:i')->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('event_id')->relationship('event', 'name'),
@@ -125,6 +126,12 @@ class RoomEventGuestResource extends Resource
                                 ]],
                             ], Auth::user());
                             Notification::make()->title('Room allocated')->success()->send();
+                        } catch (ValidationException $exception) {
+                            Notification::make()
+                                ->title('Allocation blocked')
+                                ->body(collect($exception->errors())->flatten()->first() ?: $exception->getMessage())
+                                ->danger()
+                                ->send();
                         } catch (\App\Support\RoomAllocation\RoomAllocationException $exception) {
                             Notification::make()->title('Allocation blocked')->body($exception->getMessage())->danger()->send();
                         }

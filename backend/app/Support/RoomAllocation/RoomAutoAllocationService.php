@@ -6,6 +6,7 @@ use App\Enums\RoomGuestAllocationStatus;
 use App\Models\RoomEvent;
 use App\Models\RoomEventGuest;
 use App\Models\User;
+use Illuminate\Validation\ValidationException;
 
 final class RoomAutoAllocationService
 {
@@ -71,6 +72,8 @@ final class RoomAutoAllocationService
                         $allocated++;
                         $placed = true;
                         break 2;
+                    } catch (ValidationException $exception) {
+                        $errors[] = $guest->name.': '.(collect($exception->errors())->flatten()->first() ?: $exception->getMessage());
                     } catch (RoomAllocationException $exception) {
                         $errors[] = $guest->name.': '.$exception->getMessage();
                     }
