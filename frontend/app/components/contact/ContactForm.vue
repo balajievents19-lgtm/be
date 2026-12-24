@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
+import { trackGaEvent } from '~/utils/googleAnalytics'
 
 const route = useRoute()
 const { submitContact } = usePublicForms()
@@ -131,6 +132,10 @@ const onSubmit = async (event: Event) => {
       website: ''
     })
     submitted.value = true
+    trackGaEvent('generate_lead', {
+      lead_source: enquiryContext.value?.source ?? 'contact_page',
+      page_path: route.path
+    })
     form.name = customer.value.name || ''
     form.mobile = customer.value.phone || ''
     form.email = customer.value.email || ''

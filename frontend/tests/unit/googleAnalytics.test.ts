@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { normalizeGaMeasurementId, shouldTrackPublicPath } from '../../app/utils/googleAnalytics.ts'
+import { classifyGaConversionHref, normalizeGaMeasurementId, shouldTrackPublicPath } from '../../app/utils/googleAnalytics.ts'
 
 describe('normalizeGaMeasurementId', () => {
   it('accepts a GA4 measurement id from site settings', () => {
@@ -25,5 +25,20 @@ describe('shouldTrackPublicPath', () => {
     assert.equal(shouldTrackPublicPath('/services/wedding-planning?ref=home'), true)
     assert.equal(shouldTrackPublicPath('/admin'), false)
     assert.equal(shouldTrackPublicPath('/admin/settings'), false)
+  })
+})
+
+describe('classifyGaConversionHref', () => {
+  it('detects phone and WhatsApp links without needing the number in the event payload', () => {
+    assert.equal(classifyGaConversionHref('tel:+919672155556'), 'phone_click')
+    assert.equal(classifyGaConversionHref('https://wa.me/919672155556'), 'whatsapp_click')
+    assert.equal(classifyGaConversionHref('https://wa.me/919672155556?text=Hello'), 'whatsapp_click')
+    assert.equal(classifyGaConversionHref('https://api.whatsapp.com/send?phone=919672155556'), 'whatsapp_click')
+  })
+
+  it('ignores ordinary site links', () => {
+    assert.equal(classifyGaConversionHref('/contact'), null)
+    assert.equal(classifyGaConversionHref('mailto:balajievents19@gmail.com'), null)
+    assert.equal(classifyGaConversionHref(''), null)
   })
 })

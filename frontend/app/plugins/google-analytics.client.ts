@@ -1,5 +1,5 @@
 import { shouldHonorPrivacySignals } from '~/utils/firstPartyAnalytics'
-import { normalizeGaMeasurementId, shouldTrackPublicPath } from '~/utils/googleAnalytics'
+import { classifyGaConversionHref, normalizeGaMeasurementId, shouldTrackPublicPath, trackGaEvent } from '~/utils/googleAnalytics'
 
 declare global {
   interface Window {
@@ -92,6 +92,29 @@ export default defineNuxtPlugin(() => {
       })
     })()
   }
+
+  const onConversionClick = (event: MouseEvent) => {
+    const target = event.target
+    if (!(target instanceof Element)) {
+      return
+    }
+
+    const link = target.closest('a')
+    if (!link) {
+      return
+    }
+
+    const conversion = classifyGaConversionHref(link.getAttribute('href'))
+    if (!conversion) {
+      return
+    }
+
+    trackGaEvent(conversion, {
+      page_path: window.location.pathname
+    })
+  }
+
+  document.addEventListener('click', onConversionClick, true)
 
   watch(measurementId, (id) => {
     if (!id) {

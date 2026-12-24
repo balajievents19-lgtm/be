@@ -109,6 +109,33 @@ test('contact page keeps one h1 and a meta description', async ({ page }) => {
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/, { timeout: 15_000 })
 })
 
+test('phone and WhatsApp clicks send GA4 conversion events', async ({ page }) => {
+  await page.goto('/contact', { waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(() => Boolean((window as Window & { __balajiGaMeasurementId?: string }).__balajiGaMeasurementId), null, { timeout: 15_000 })
+  await page.evaluate(() => {
+    document.querySelectorAll('a[href^="tel:"], a[href*="wa.me"]').forEach((link) => {
+      link.addEventListener('click', event => event.preventDefault())
+    })
+  })
+  await page.locator('a[href^="tel:"]').first().click()
+  await page.locator('a[href*="wa.me"]').first().click()
+  const events = await page.evaluate(() => {
+    const dataLayer = (window as Window & { dataLayer?: unknown[] }).dataLayer || []
+    return dataLayer
+      .map((entry) => {
+        try {
+          return Array.from(entry as ArrayLike<unknown>)
+        } catch {
+          return []
+        }
+      })
+      .filter(entry => entry[0] === 'event')
+      .map(entry => String(entry[1]))
+  })
+  expect(events).toContain('phone_click')
+  expect(events).toContain('whatsapp_click')
+})
+
 test('tablet header keeps consultation reachable without horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 })
   await page.goto('/', { waitUntil: 'domcontentloaded' })

@@ -4,6 +4,7 @@ import FormsAppDatePicker from '~/components/forms/AppDatePicker.vue'
 import FormsAppEventTypeSelect from '~/components/forms/AppEventTypeSelect.vue'
 import FormsAppLocationPicker from '~/components/forms/AppLocationPicker.vue'
 import { isExactTenDigitMobile, sanitizeIndianMobileDigits } from '~/utils/formFields'
+import { trackGaEvent } from '~/utils/googleAnalytics'
 
 interface SearchForm {
   name: string
@@ -150,6 +151,10 @@ const search = async () => {
     })
 
     submitted.value = true
+    trackGaEvent('generate_lead', {
+      lead_source: 'slider',
+      page_path: '/'
+    })
     form.name = customer.value?.name || ''
     form.mobile = customer.value?.phone || ''
     form.eventTypeId = ''

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import FormsAppDatePicker from '~/components/forms/AppDatePicker.vue'
+import { trackGaEvent } from '~/utils/googleAnalytics'
 
 const props = defineProps<{
   serviceTitle: string
 }>()
 
 const { submitContact } = usePublicForms()
+const route = useRoute()
 const { customer, loaded, openLogin, openRegister } = useCustomerAuth()
 
 const form = reactive({
@@ -84,6 +86,10 @@ const onSubmit = async (event: Event) => {
       website: ''
     })
     sent.value = true
+    trackGaEvent('generate_lead', {
+      lead_source: 'service_inquiry',
+      page_path: route.path
+    })
     form.date = ''
     form.message = ''
     form.website = ''
