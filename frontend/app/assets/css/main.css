@@ -97,6 +97,13 @@ img:not([data-allow-drag="true"]) {
   border: 0;
 }
 
+/* Full desktop navigation does not fit tablet widths. Keep the compact header until lg. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .page {
+    padding-top: 0 !important;
+  }
+}
+
 .gallery-play-button {
   position: absolute;
   top: 50%;

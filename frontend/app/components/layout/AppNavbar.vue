@@ -135,7 +135,7 @@ onUnmounted(() => {
           >
         </NuxtLink>
 
-        <ul class="m-0 hidden list-none items-stretch p-0 md:flex">
+        <ul class="m-0 hidden list-none items-stretch p-0 lg:flex">
           <li
             v-for="item in menu"
             :key="item.id ?? `${item.label}-${item.to}`"
@@ -199,7 +199,7 @@ onUnmounted(() => {
           </li>
         </ul>
 
-        <div class="hidden items-center gap-3 md:flex">
+        <div class="hidden items-center gap-3 lg:flex">
           <a
             v-if="showHeaderCta && headerCtaExternal"
             :href="headerCtaUrl"
@@ -231,7 +231,7 @@ onUnmounted(() => {
 
         <button
           type="button"
-          class="flex flex-col justify-center gap-1 px-[10px] py-[9px] md:hidden"
+          class="flex flex-col justify-center gap-1 px-[10px] py-[9px] lg:hidden"
           :aria-expanded="isMobileMenuOpen"
           aria-controls="mobile-navigation"
           :aria-label="isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'"

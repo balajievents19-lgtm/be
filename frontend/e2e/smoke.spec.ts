@@ -109,6 +109,14 @@ test('contact page keeps one h1 and a meta description', async ({ page }) => {
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/, { timeout: 15_000 })
 })
 
+test('tablet header keeps consultation reachable without horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeVisible()
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)
+  expect(overflow).toBeFalsy()
+})
+
 const detailPages = [
   '/services/wedding-planning',
   '/gallery/wedding_planner',

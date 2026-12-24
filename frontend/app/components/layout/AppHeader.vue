@@ -21,7 +21,7 @@ const updateScrollState = () => {
 }
 
 const updateViewport = () => {
-  isDesktop.value = window.matchMedia('(min-width: 768px)').matches
+  isDesktop.value = window.matchMedia('(min-width: 1024px)').matches
   updateScrollState()
 }
 
@@ -40,8 +40,8 @@ onUnmounted(() => {
 <template>
   <header
     id="header"
-    class="relative z-50 w-full md:absolute md:left-0 md:top-0"
-    :class="{ 'md:fixed': isScrolled && stickyEnabled }"
+    class="relative z-50 w-full lg:absolute lg:left-0 lg:top-0"
+    :class="{ 'lg:fixed': isScrolled && stickyEnabled }"
   >
     <AppTopBar v-if="topBarEnabled" />
     <AppNavbar :is-scrolled="isScrolled" />
