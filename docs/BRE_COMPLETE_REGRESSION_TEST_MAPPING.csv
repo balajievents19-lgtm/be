@@ -1,0 +1,32 @@
+Scenario,Requirement,Automated test,Manual or live check,Result,Notes
+1 Open homepage,Public site loads,Playwright smoke /,Live homepage 200 and Send Enquiry,Passed,Login Required absent after f6238ca6
+2 Browse services,Service pages load,Playwright /services and /services/wedding-planning,Live wedding planning page,Passed,One H1
+3 Open gallery,Gallery loads,Playwright /gallery,Live gallery categories,Passed,Empty categories say Real Photos Coming Soon
+4 Open contact,Contact loads,Playwright /contact,Live contact form without login,Passed,Empty submit shows field errors
+5 Submit authorized test enquiry,Guest enquiry accepted,ContactApiTest guest contact creates lead,Live invalid mobile returns 422 not 401,Passed in Laravel; live success submit not created,Avoided uncleared production lead
+6 Verify lead saved,Lead row created,ContactApiTest database assert,Admin leads UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+7 Verify GA4 conversion,page_view phone_click whatsapp_click generate_lead,Playwright phone WhatsApp; live dataLayer SPA page_view,Live /about page_view,Passed for page_view and click events,generate_lead after live success not exercised
+8 Create estimate,Estimate module,EstimateModuleTest,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+9 Accept estimate,Accepted status,BillingModuleTest convert accepted,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+10 Convert to bill,Unique invoice copies estimate,BillingModuleTest convert and duplicate block,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+11 PhonePe payment without UTR,Optional UTR,BillingModuleTest phonepe cash cheque bank,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+12 Cash payment,Cash without optional fields,BillingModuleTest,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+13 Cheque without cheque number,Optional cheque fields pending clearance,BillingModuleTest,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+14 Multiple further payments,Unlimited payments,BillingModuleTest six payments,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+15 Separate receipts,One receipt per payment,BillingModuleTest receipts,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+16 Pending cheque,Cheque not settled until cleared,BillingModuleTest pending and deposited,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+17 Clear cheque,Cleared cheque settles,BillingModuleTest clear,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+18 Balance calculation,Decimal remaining balance,BillingModuleTest six payments and bounce,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+19 Invoice paid at zero settled balance,Paid status,BillingModuleTest,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+20 Customer ledger,Ledger totals,BillingModuleTest ledger; cancelled excluded,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+21 Admin permissions,Unauthorized users blocked,BillingModuleTest unauthorized PDFs; RbacAuthorizationTest,Live /admin/billing 302 login,Passed,Live admin session ACCESS_REQUIRED
+22 Existing functionality not regressed,Public pages SEO auth,Laravel 373; frontend lint typecheck unit 61 build; live Playwright 67 then retry 4,Live NAP SEO sitemap robots,Passed,Reset-password live timeout retried successfully
+Frontend lint,Code quality,pnpm run lint,None,Passed,Local before deploy
+Frontend typecheck,Code quality,pnpm run typecheck,None,Passed,Local before deploy
+Frontend unit,Helpers,pnpm run test:unit,None,Passed,61 tests
+Frontend production build,Deployable Nuxt,pnpm run build,Live site serves new enquiry UI,Passed,Deploy 51763471742
+Laravel suite,Backend regression,php artisan test --compact,CI Laravel tests,Passed,373 tests
+Mobile overflow,Responsive,Playwright tablet overflow; live 320-768,Live homepage packages gallery,Passed,No horizontal overflow on inspected widths
+IST numbering,Asia/Kolkata year,BillingModuleTest IST year boundary,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+Attachment path guard,Security,BillingModuleTest ../.env rejected,Admin UI,Passed in Laravel,Live admin ACCESS_REQUIRED
+Guest honeypot,Security,ContactApiTest honeypot,None,Passed,Spam field still prohibited

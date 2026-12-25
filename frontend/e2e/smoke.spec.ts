@@ -52,7 +52,7 @@ test('homepage has skip link and navigation', async ({ page }) => {
 })
 
 test('reset password fields have accessible labels', async ({ page }) => {
-  await page.goto('/reset-password')
+  await page.goto('/reset-password', { waitUntil: 'domcontentloaded' })
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible()
   await expect(page.getByLabel('Reset token', { exact: true })).toBeVisible()
   await expect(page.getByLabel('New password', { exact: true })).toBeVisible()
@@ -111,9 +111,9 @@ test('contact page keeps one h1 and a meta description', async ({ page }) => {
 
 test('guest visitors can open the contact enquiry form without login', async ({ page }) => {
   await page.goto('/contact', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByLabel(/your name/i)).toBeVisible()
-  await expect(page.getByLabel(/^phone/i)).toBeVisible()
-  await expect(page.getByRole('button', { name: /submit/i })).toBeEnabled()
+  await expect(page.getByRole('textbox', { name: /your name/i })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: /^phone/i })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^submit$/i }).first()).toBeEnabled()
   await expect(page.getByText(/login required/i)).toHaveCount(0)
 })
 
