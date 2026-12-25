@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\InvoiceDocumentStatus;
 use App\Filament\Clusters\BillingCluster;
 use App\Filament\Resources\Estimates\EstimateResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
@@ -44,6 +45,7 @@ class CustomerLedger extends Page
     public function getCustomers(): array
     {
         $invoices = Invoice::query()
+            ->where('document_status', InvoiceDocumentStatus::Issued)
             ->when($this->search !== '', function ($query): void {
                 $query->where(function ($inner): void {
                     $inner->where('customer_name', 'like', '%'.$this->search.'%')

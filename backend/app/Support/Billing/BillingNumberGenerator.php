@@ -3,6 +3,7 @@
 namespace App\Support\Billing;
 
 use App\Models\BillingNumberSequence;
+use App\Support\Analytics\AnalyticsClock;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
@@ -21,7 +22,7 @@ final class BillingNumberGenerator
 
     private function next(string $kind, ?int $year, string $format): string
     {
-        $year ??= (int) now()->format('Y');
+        $year ??= AnalyticsClock::year();
         $attempts = 0;
 
         while ($attempts < 5) {

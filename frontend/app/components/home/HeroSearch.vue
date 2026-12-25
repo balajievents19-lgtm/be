@@ -18,12 +18,14 @@ interface SearchForm {
 
 const { submitContact } = usePublicForms()
 const { data: eventTypes } = useEventTypes()
-const { customer, loaded, openLogin, openRegister } = useCustomerAuth()
+const { customer, loaded } = useCustomerAuth()
 
-const canSubmitEnquiry = computed(() => Boolean(
-  customer.value
-  && (customer.value.verified_for_enquiry || customer.value.email_verified)
-))
+const canSubmitEnquiry = computed(() => {
+  if (!customer.value) {
+    return true
+  }
+  return Boolean(customer.value.verified_for_enquiry || customer.value.email_verified)
+})
 
 const form = reactive<SearchForm>({
   name: '',
@@ -40,8 +42,6 @@ const submitted = ref(false)
 const apiError = ref('')
 const mobileError = ref('')
 const mobileTouched = ref(false)
-const showLoginRequired = ref(false)
-const enquiryAuthBannerReady = useSwiperAfterHydrate()
 
 watch([customer, loaded], () => {
   if (!customer.value) {
@@ -53,9 +53,6 @@ watch([customer, loaded], () => {
 
 const enquiryErrorFromApi = (error: unknown): string => {
   const err = error as { data?: { code?: string, message?: string, errors?: Record<string, string[]> }, message?: string }
-  if (err?.data?.code === 'customer_auth_required') {
-    return ''
-  }
   if (err?.data?.code === 'email_verification_required') {
     return 'Please verify your account before submitting an enquiry.'
   }
@@ -85,18 +82,12 @@ const onMobileInput = (event: Event) => {
 const search = async () => {
   submitted.value = false
   apiError.value = ''
-  showLoginRequired.value = false
 
   if (form.website.trim()) {
     return
   }
 
-  if (!customer.value) {
-    showLoginRequired.value = true
-    return
-  }
-
-  if (!canSubmitEnquiry.value) {
+  if (customer.value && !canSubmitEnquiry.value) {
     apiError.value = 'Please verify your account before submitting an enquiry.'
     return
   }
@@ -109,8 +100,8 @@ const search = async () => {
     return
   }
 
-  const enquiryName = (customer.value.name || form.name).trim()
-  const enquiryMobile = sanitizeIndianMobileDigits(customer.value.phone || form.mobile)
+  const enquiryName = (customer.value?.name || form.name).trim()
+  const enquiryMobile = sanitizeIndianMobileDigits(customer.value?.phone || form.mobile)
 
   if (!enquiryName) {
     apiError.value = 'Name and phone are required so we can contact you.'
@@ -133,7 +124,7 @@ const search = async () => {
     await submitContact({
       name: enquiryName,
       mobile: enquiryMobile,
-      email: customer.value.email,
+      email: customer.value?.email || null,
       subject: `Slider inquiry: ${selected.name}`,
       message: [
         `Event Type: ${selected.name}`,
@@ -165,13 +156,7 @@ const search = async () => {
     mobileTouched.value = false
     mobileError.value = ''
   } catch (error: unknown) {
-    const err = error as { data?: { code?: string } }
-    if (err?.data?.code === 'customer_auth_required' || !customer.value) {
-      showLoginRequired.value = true
-      apiError.value = ''
-    } else {
-      apiError.value = enquiryErrorFromApi(error)
-    }
+    apiError.value = enquiryErrorFromApi(error)
   } finally {
     submitting.value = false
   }
@@ -277,34 +262,8 @@ const search = async () => {
       </div>
     </div>
 
-    <div
-      v-if="showLoginRequired || (enquiryAuthBannerReady && loaded && !customer)"
-      class="mb-2.5 rounded-[3px] border border-solid border-brand-500 bg-white px-4 py-3 text-center"
-      role="alert"
-    >
-      <p class="m-0 font-['Domine',Georgia,'Times_New_Roman',serif] text-base font-bold text-[#333]">
-        Login Required
-      </p>
-      <p class="mt-1 mb-2.5 text-sm text-[#555]">
-        Please login first to continue.
-      </p>
-      <button
-        type="button"
-        class="inline-flex cursor-pointer items-center justify-center rounded-[3px] border border-solid border-brand-500 bg-brand-500 px-4 py-2 text-sm text-white transition-colors hover:border-brand-600 hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
-        @click="openLogin()"
-      >
-        Login
-      </button>
-      <button
-        type="button"
-        class="ml-2 text-sm text-brand-500 underline"
-        @click="openRegister()"
-      >
-        Register
-      </button>
-    </div>
     <p
-      v-else-if="loaded && customer && !canSubmitEnquiry"
+      v-if="loaded && customer && !canSubmitEnquiry"
       class="mb-2.5 text-center text-sm text-[#555]"
       role="status"
     >
@@ -333,7 +292,7 @@ const search = async () => {
         class="box-border w-full cursor-pointer rounded-[3px] border border-solid border-brand-500 bg-brand-500 py-[14px] text-center text-lg font-normal leading-5 text-white shadow-[inset_0_1px_0_#e0a97f] transition-colors duration-1000 hover:border-brand-600 hover:bg-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-wait disabled:opacity-70"
         :disabled="submitting"
       >
-        {{ submitting ? 'Sending…' : 'Search Now' }}
+        {{ submitting ? 'Sending…' : 'Send Enquiry' }}
       </button>
     </div>
 

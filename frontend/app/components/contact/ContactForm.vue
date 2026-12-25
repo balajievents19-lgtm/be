@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
+import { isExactTenDigitMobile } from '~/utils/formFields'
 import { trackGaEvent } from '~/utils/googleAnalytics'
 
 const route = useRoute()
 const { submitContact } = usePublicForms()
-const { customer, loaded, openLogin, openRegister } = useCustomerAuth()
+const { customer, loaded } = useCustomerAuth()
 
 const packageName = computed(() => {
   const value = route.query.package
@@ -105,12 +106,7 @@ const onSubmit = async (event: Event) => {
     return
   }
 
-  if (!customer.value) {
-    apiError.value = 'Login Required. Please login first to continue.'
-    return
-  }
-
-  if (!(customer.value.verified_for_enquiry || customer.value.email_verified)) {
+  if (customer.value && !(customer.value.verified_for_enquiry || customer.value.email_verified)) {
     apiError.value = 'Please verify your account before submitting an enquiry.'
     return
   }
@@ -122,9 +118,9 @@ const onSubmit = async (event: Event) => {
   submitting.value = true
   try {
     await submitContact({
-      name: customer.value.name || form.name.trim(),
-      mobile: customer.value.phone || form.mobile.trim(),
-      email: customer.value.email || form.email.trim(),
+      name: customer.value?.name || form.name.trim(),
+      mobile: customer.value?.phone || form.mobile.trim(),
+      email: customer.value?.email || form.email.trim(),
       subject: form.subject.trim(),
       message: form.message.trim(),
       service_interested: enquiryContext.value?.interested ?? null,
@@ -136,9 +132,9 @@ const onSubmit = async (event: Event) => {
       lead_source: enquiryContext.value?.source ?? 'contact_page',
       page_path: route.path
     })
-    form.name = customer.value.name || ''
-    form.mobile = customer.value.phone || ''
-    form.email = customer.value.email || ''
+    form.name = customer.value?.name || ''
+    form.mobile = customer.value?.phone || ''
+    form.email = customer.value?.email || ''
     form.subject = enquiryContext.value?.subject ?? ''
     form.message = ''
     form.website = ''
@@ -181,29 +177,7 @@ const onSubmit = async (event: Event) => {
         <strong class="font-semibold text-[#333]">{{ enquiryContext.label }}</strong>
       </p>
       <p
-        v-if="loaded && !customer"
-        class="mb-6 text-sm text-[#555]"
-        role="status"
-      >
-        Login Required. Please login first to continue.
-        <button
-          type="button"
-          class="text-brand-500 underline"
-          @click="openLogin()"
-        >
-          Login
-        </button>
-        or
-        <button
-          type="button"
-          class="text-brand-500 underline"
-          @click="openRegister()"
-        >
-          Register
-        </button>
-      </p>
-      <p
-        v-else-if="loaded && customer && !(customer.verified_for_enquiry || customer.email_verified)"
+        v-if="loaded && customer && !(customer.verified_for_enquiry || customer.email_verified)"
         class="mb-6 text-sm text-[#555]"
         role="status"
       >

@@ -61,18 +61,18 @@ class SsrInternalRateLimitTest extends TestCase
             ->assertStatus(429);
     }
 
-    public function test_ssr_secret_does_not_bypass_contact_authentication(): void
+    public function test_ssr_secret_does_not_bypass_contact_validation(): void
     {
         $this->withHeaders([SsrInternalAuth::headerName() => self::SECRET])
             ->postJson('/api/contact', [
                 'name' => 'SSR Probe',
-                'mobile' => '9876543210',
+                'mobile' => '123',
                 'email' => 'ssr@example.com',
-                'message' => 'Should still require a verified customer.',
+                'message' => 'Should still validate the enquiry payload.',
                 'website' => '',
             ])
-            ->assertUnauthorized()
-            ->assertJsonPath('code', 'customer_auth_required');
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['mobile']);
     }
 
     public function test_ssr_secret_does_not_exempt_contact_post_throttle(): void

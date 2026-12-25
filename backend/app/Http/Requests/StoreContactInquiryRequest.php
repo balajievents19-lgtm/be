@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\EventType;
+use App\Support\Analytics\AnalyticsClock;
 use App\Support\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -19,7 +20,7 @@ class StoreContactInquiryRequest extends FormRequest
 
     public function requiresAuthenticatedCustomer(): bool
     {
-        return true;
+        return $this->user('customer') !== null;
     }
 
     /**
@@ -31,10 +32,8 @@ class StoreContactInquiryRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255'],
-            'mobile' => $customerInquiry
-                ? ['required', 'string', 'size:10', 'regex:/^[0-9]{10}$/']
-                : ['required', 'string', 'max:30', 'regex:/^\+?[0-9][0-9\s\-()]{8,28}$/'],
-            'email' => $customerInquiry
+            'mobile' => ['required', 'string', 'size:10', 'regex:/^[0-9]{10}$/'],
+            'email' => ($customerInquiry || $this->input('source') !== 'slider')
                 ? ['required', 'email', 'max:255']
                 : ['nullable', 'email', 'max:255'],
             'company' => ['nullable', 'string', 'max:255'],
@@ -46,7 +45,7 @@ class StoreContactInquiryRequest extends FormRequest
                 'integer',
                 Rule::exists('event_types', 'id')->where(fn ($query) => $query->where('status', true)->whereNull('deleted_at')),
             ],
-            'event_date' => ['nullable', 'date', 'after_or_equal:today'],
+            'event_date' => ['nullable', 'date', 'after_or_equal:'.AnalyticsClock::today()],
             'event_location' => ['nullable', 'string', 'max:255'],
             'budget' => ['nullable', 'string', 'max:100'],
             'source' => ['nullable', 'string', 'max:64'],

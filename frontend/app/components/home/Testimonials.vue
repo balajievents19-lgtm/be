@@ -3,6 +3,8 @@ import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { A11y, Autoplay, Keyboard, Pagination } from 'swiper/modules'
 import type { TestimonialItem } from '~/types/home'
+import { isExactTenDigitMobile, sanitizeIndianMobileDigits } from '~/utils/formFields'
+import { trackGaEvent } from '~/utils/googleAnalytics'
 
 import 'swiper/css'
 import 'swiper/css/pagination'
@@ -113,10 +115,11 @@ const onShareSubmit = async (event: Event) => {
   }
 
   shareErrors.name = shareForm.name.trim() ? '' : 'Name cannot be blank.'
-  shareErrors.mobile = shareForm.mobile.trim() ? '' : 'Phone cannot be blank.'
+  shareForm.mobile = sanitizeIndianMobileDigits(shareForm.mobile)
+  shareErrors.mobile = isExactTenDigitMobile(shareForm.mobile) ? '' : 'Enter a valid 10-digit Indian mobile number.'
   shareErrors.email = shareForm.email.trim()
     ? (validateEmail(shareForm.email.trim()) ? '' : 'Incorrect e-mail address')
-    : ''
+    : 'Email cannot be blank.'
   shareErrors.story = shareForm.story.trim() ? '' : 'Story cannot be blank.'
 
   if (shareErrors.name || shareErrors.mobile || shareErrors.email || shareErrors.story) {
@@ -128,12 +131,17 @@ const onShareSubmit = async (event: Event) => {
     await submitContact({
       name: shareForm.name.trim(),
       mobile: shareForm.mobile.trim(),
-      email: shareForm.email.trim() || null,
+      email: shareForm.email.trim(),
       subject: 'Share Your Story',
       message: shareForm.story.trim(),
+      source: 'contact_page',
       website: ''
     })
     shareSent.value = true
+    trackGaEvent('generate_lead', {
+      lead_source: 'share_story',
+      page_path: '/'
+    })
     shareForm.name = ''
     shareForm.email = ''
     shareForm.mobile = ''

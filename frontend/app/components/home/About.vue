@@ -51,7 +51,7 @@ withDefaults(defineProps<{
       >
         <img
           :src="image"
-          alt="About us"
+          alt="Balaji Royal Events team and celebrations"
           class="block h-auto w-full object-cover md:hidden"
           width="800"
           height="600"

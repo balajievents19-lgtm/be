@@ -53,6 +53,10 @@ class InvoiceResource extends Resource
                     ->badge()
                     ->formatStateUsing(fn (Invoice $record): string => $record->payment_status?->label() ?? '')
                     ->color(fn (Invoice $record): string => $record->payment_status?->color() ?? 'gray'),
+                TextColumn::make('document_status')
+                    ->badge()
+                    ->formatStateUsing(fn (Invoice $record): string => $record->document_status?->label() ?? '')
+                    ->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('payment_status')->options(InvoicePaymentStatus::options()),

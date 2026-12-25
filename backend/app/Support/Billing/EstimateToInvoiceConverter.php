@@ -8,6 +8,7 @@ use App\Enums\InvoicePaymentStatus;
 use App\Models\Estimate;
 use App\Models\Invoice;
 use App\Models\User;
+use App\Support\Analytics\AnalyticsClock;
 use App\Support\Estimates\EstimateAuditor;
 use App\Support\Estimates\EstimateMoney;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +44,7 @@ final class EstimateToInvoiceConverter
                 'source_estimate_number' => $locked->number,
                 'document_status' => InvoiceDocumentStatus::Issued,
                 'payment_status' => InvoicePaymentStatus::Unpaid,
-                'invoice_date' => now()->timezone('Asia/Kolkata')->toDateString(),
+                'invoice_date' => AnalyticsClock::today(),
                 'customer_id' => $locked->customer_id,
                 'customer_name' => $locked->customer_name,
                 'customer_mobile' => $locked->customer_mobile,

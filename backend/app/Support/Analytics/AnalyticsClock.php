@@ -28,6 +28,11 @@ final class AnalyticsClock
         return self::now()->toDateString();
     }
 
+    public static function year(): int
+    {
+        return (int) self::now()->format('Y');
+    }
+
     public static function todayStartUtc(): Carbon
     {
         return self::now()->copy()->startOfDay()->utc();

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Invoices\Pages;
 
+use App\Enums\InvoiceDocumentStatus;
 use App\Enums\InvoicePaymentStatus;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use Filament\Resources\Pages\ListRecords;
@@ -19,6 +20,8 @@ class ListUnpaidInvoices extends ListRecords
 
     protected function getTableQuery(): ?Builder
     {
-        return parent::getTableQuery()?->where('payment_status', InvoicePaymentStatus::Unpaid);
+        return parent::getTableQuery()
+            ?->where('payment_status', InvoicePaymentStatus::Unpaid)
+            ->where('document_status', InvoiceDocumentStatus::Issued);
     }
 }

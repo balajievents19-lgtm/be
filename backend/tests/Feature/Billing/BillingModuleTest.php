@@ -51,7 +51,7 @@ class BillingModuleTest extends TestCase
         $estimate = $this->acceptedEstimate($admin);
         $invoice = app(EstimateToInvoiceConverter::class)->convert($estimate, $admin);
 
-        $this->assertSame('BRE-INV-'.now()->format('Y').'-0001', $invoice->number);
+        $this->assertSame('BRE-INV-'.AnalyticsClock::year().'-0001', $invoice->number);
         $this->assertSame($estimate->id, $invoice->source_estimate_id);
         $this->assertSame($estimate->number, $invoice->source_estimate_number);
         $this->assertSame($estimate->customer_name, $invoice->customer_name);
@@ -346,6 +346,81 @@ class BillingModuleTest extends TestCase
         $estimate = $this->acceptedEstimate($admin);
         $invoice = app(EstimateToInvoiceConverter::class)->convert($estimate, $admin);
         $this->assertSame(AnalyticsClock::today(), $invoice->invoice_date?->toDateString());
+    }
+
+    public function test_invoice_and_receipt_numbers_use_ist_calendar_year(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow(\Illuminate\Support\Carbon::parse('2026-12-31 20:00:00', 'UTC'));
+
+        try {
+            $this->assertSame(2027, AnalyticsClock::year());
+            $admin = $this->superAdmin();
+            $invoice = $this->invoiceFor($admin, '1000.00');
+            $this->assertSame('BRE-INV-2027-0001', $invoice->number);
+
+            $payment = app(InvoicePaymentService::class)->record($invoice, [
+                'amount' => '100',
+                'method' => PaymentMethod::Cash->value,
+                'payment_date' => '2027-01-01',
+            ], $admin);
+            $this->assertSame('BRE-RCP-2027-00001', $payment->receipt?->number);
+        } finally {
+            \Illuminate\Support\Carbon::setTestNow();
+        }
+    }
+
+    public function test_cancelled_invoice_is_excluded_from_issued_billing_lists(): void
+    {
+        $admin = $this->superAdmin();
+        $invoice = $this->invoiceFor($admin, '2500.00');
+        app(InvoicePaymentService::class)->cancelInvoice($invoice, $admin, 'Test cancellation');
+
+        $this->assertTrue($invoice->fresh()->isCancelled());
+        $this->assertSame(0, Invoice::query()->where('document_status', \App\Enums\InvoiceDocumentStatus::Issued)->count());
+        $this->assertSame(1, Invoice::query()->where('document_status', \App\Enums\InvoiceDocumentStatus::Cancelled)->count());
+    }
+
+    public function test_invoice_pdf_is_labelled_invoice_bill_without_gstin(): void
+    {
+        $admin = $this->superAdmin();
+        $invoice = $this->invoiceFor($admin, '1000.00');
+        $html = app(CustomerInvoiceDocument::class)->html($invoice);
+        $this->assertStringContainsString('INVOICE / BILL', $html);
+        $this->assertStringNotContainsString('TAX INVOICE', $html);
+    }
+
+    public function test_payment_attachment_path_must_stay_inside_billing_attachments(): void
+    {
+        $admin = $this->superAdmin();
+        $invoice = $this->invoiceFor($admin, '1000.00');
+
+        $this->expectException(ValidationException::class);
+        app(InvoicePaymentService::class)->record($invoice, [
+            'amount' => '100',
+            'method' => PaymentMethod::PhonePe->value,
+            'payment_date' => '2026-12-25',
+            'attachment' => '../.env',
+        ], $admin);
+    }
+
+    public function test_deposited_cheque_stays_pending_until_cleared(): void
+    {
+        $admin = $this->superAdmin();
+        $invoice = $this->invoiceFor($admin, '2000.00');
+        $service = app(InvoicePaymentService::class);
+        $cheque = $service->record($invoice, [
+            'amount' => '2000',
+            'method' => PaymentMethod::Cheque->value,
+            'payment_date' => '2026-12-25',
+        ], $admin);
+
+        $service->markChequeDeposited($cheque, $admin);
+        $invoice->refresh();
+        $this->assertSame(\App\Enums\ChequeStatus::Deposited, $cheque->fresh()->cheque_status);
+        $this->assertSame(PaymentRecordStatus::PendingClearance, $cheque->fresh()->status);
+        $this->assertSame('0.00', (string) $invoice->settled_amount);
+        $this->assertSame('2000.00', (string) $invoice->pending_cheque_amount);
+        $this->assertSame('2000.00', (string) $invoice->remaining_balance);
     }
 
     public function test_existing_estimate_pdf_still_works_after_billing_tables_exist(): void

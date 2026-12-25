@@ -50,7 +50,7 @@ class ServiceInquiryApiTest extends TestCase
         return $request->postJson('/api/contact', $data);
     }
 
-    public function test_guest_cannot_submit_service_inquiry(): void
+    public function test_guest_can_submit_service_inquiry(): void
     {
         $this->postInquiry([
             'name' => 'Guest',
@@ -58,9 +58,10 @@ class ServiceInquiryApiTest extends TestCase
             'mobile' => '9462577065',
             'source' => 'service_inquiry',
             'message' => 'Hello',
-        ])->assertUnauthorized();
+        ])->assertCreated()
+            ->assertJsonPath('data.customer_id', null);
 
-        $this->assertSame(0, ContactInquiry::query()->count());
+        $this->assertSame(1, ContactInquiry::query()->count());
     }
 
     public function test_unverified_customer_cannot_submit(): void

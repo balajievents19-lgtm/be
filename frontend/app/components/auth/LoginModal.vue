@@ -86,6 +86,7 @@ const uiReady = useSwiperAfterHydrate()
           <img
             src="/images/auth/login-leftImg.png"
             alt=""
+            aria-hidden="true"
             class="h-full min-h-[420px] w-full object-cover"
           >
         </div>

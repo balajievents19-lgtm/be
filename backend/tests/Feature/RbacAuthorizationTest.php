@@ -192,7 +192,7 @@ class RbacAuthorizationTest extends TestCase
             'email' => 'public.lead@example.com',
             'message' => 'Public contact still works.',
             'website' => '',
-        ])->assertUnauthorized();
+        ])->assertCreated()->assertJsonPath('data.customer_id', null);
 
         $this->postJson('/api/newsletter', [
             'email' => 'public.newsletter.rbac@example.com',

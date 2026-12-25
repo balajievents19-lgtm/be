@@ -44,17 +44,22 @@ class ContactApiTest extends TestCase
         return $this->actingAs($customer, 'customer');
     }
 
-    public function test_guest_contact_is_unauthorized_and_creates_no_row(): void
+    public function test_guest_contact_creates_lead_without_customer_account(): void
     {
         $this->postJson('/api/contact', $this->validPayload())
-            ->assertUnauthorized()
-            ->assertJsonPath('code', 'customer_auth_required')
-            ->assertJsonPath('message', 'Please verify your account before submitting an enquiry.');
+            ->assertCreated()
+            ->assertJsonPath('data.name', 'Test User')
+            ->assertJsonPath('data.mobile', '9876543210')
+            ->assertJsonPath('data.customer_id', null);
 
-        $this->assertSame(0, ContactInquiry::query()->count());
+        $this->assertDatabaseHas('contact_inquiries', [
+            'email' => 'test@example.com',
+            'mobile' => '9876543210',
+            'customer_id' => null,
+        ]);
     }
 
-    public function test_guest_slider_lead_is_unauthorized(): void
+    public function test_guest_slider_lead_can_omit_email(): void
     {
         $eventType = EventType::query()->create([
             'name' => 'Wedding',
@@ -64,14 +69,15 @@ class ContactApiTest extends TestCase
         ]);
 
         $this->postJson('/api/contact', $this->validPayload([
+            'email' => null,
             'subject' => 'Slider inquiry: Wedding',
             'event_type_id' => $eventType->id,
             'event_date' => '2030-12-20',
-            'event_location' => 'Jaipur',
+            'event_location' => 'Jhunjhunu',
             'source' => 'slider',
-        ]))->assertUnauthorized();
-
-        $this->assertSame(0, ContactInquiry::query()->count());
+        ]))->assertCreated()
+            ->assertJsonPath('data.customer_id', null)
+            ->assertJsonPath('data.source', 'slider');
     }
 
     public function test_unverified_customer_cannot_submit(): void
@@ -229,7 +235,7 @@ class ContactApiTest extends TestCase
             ->assertJsonValidationErrors(['event_date']);
     }
 
-    public function test_service_inquiry_guest_is_unauthorized(): void
+    public function test_service_inquiry_guest_can_submit(): void
     {
         $this->postJson('/api/contact', $this->validPayload([
             'email' => 'guest@example.com',
@@ -238,12 +244,13 @@ class ContactApiTest extends TestCase
             'event_date' => '2031-07-20',
             'source' => 'service_inquiry',
             'message' => 'Inquiry for Wedding Planning',
-        ]))->assertUnauthorized();
+        ]))->assertCreated()
+            ->assertJsonPath('data.customer_id', null);
 
-        $this->assertSame(0, ContactInquiry::query()->count());
+        $this->assertSame(1, ContactInquiry::query()->count());
     }
 
-    public function test_package_inquiry_guest_is_unauthorized(): void
+    public function test_package_inquiry_guest_can_submit(): void
     {
         $this->postJson('/api/contact', $this->validPayload([
             'email' => 'guest@example.com',
@@ -251,9 +258,10 @@ class ContactApiTest extends TestCase
             'service_interested' => 'Premium Wedding Package',
             'source' => 'package_inquiry',
             'message' => 'Interested in the Premium Wedding Package.',
-        ]))->assertUnauthorized();
+        ]))->assertCreated()
+            ->assertJsonPath('data.customer_id', null);
 
-        $this->assertSame(0, ContactInquiry::query()->count());
+        $this->assertSame(1, ContactInquiry::query()->count());
     }
 
     public function test_contact_rejects_invalid_phone(): void
@@ -307,7 +315,14 @@ class ContactApiTest extends TestCase
         \Illuminate\Support\Facades\Notification::fake();
         $this->seedSettings(['email' => 'leads@balaji.test']);
 
-        $this->postJson('/api/contact', $this->validPayload())->assertUnauthorized();
+        $customer = Customer::factory()->unverified()->create([
+            'email' => 'test@example.com',
+            'phone' => '9876543210',
+        ]);
+
+        $this->asCustomer($customer)
+            ->postJson('/api/contact', $this->validPayload())
+            ->assertForbidden();
 
         \Illuminate\Support\Facades\Notification::assertNothingSent();
     }

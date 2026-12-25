@@ -40,7 +40,7 @@
                 @if ($website)<div>{{ $website }}</div>@endif
             </td>
             <td class="header-right">
-                <strong>TAX INVOICE / BILL</strong><br>
+                <strong>INVOICE / BILL</strong><br>
                 {{ $invoice->number }}<br>
                 Invoice Date: {{ $invoice->invoice_date?->format('d M Y') }}<br>
                 Source Estimate: {{ $invoice->source_estimate_number }}

@@ -117,6 +117,15 @@ class ViewInvoice extends ViewRecord
         ];
     }
 
+    public function markChequeDeposited(int $paymentId): void
+    {
+        $payment = InvoicePayment::query()->findOrFail($paymentId);
+        abort_unless(Auth::user()?->can('clearCheque', $payment->invoice) ?? false, 403);
+        app(InvoicePaymentService::class)->markChequeDeposited($payment, Auth::user());
+        Notification::make()->title('Cheque marked deposited')->success()->send();
+        $this->redirect(InvoiceResource::getUrl('view', ['record' => $this->getRecord()]));
+    }
+
     public function markChequeCleared(int $paymentId): void
     {
         $payment = InvoicePayment::query()->findOrFail($paymentId);

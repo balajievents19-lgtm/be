@@ -53,12 +53,17 @@
                         <td class="p-2">
                             @if ($payment->receipt)
                                 <a class="underline" href="{{ route('admin.receipts.pdf', $payment->receipt) }}" target="_blank">{{ $payment->receipt->number }}</a>
+                                ·
+                                <a class="underline" href="{{ route('admin.receipts.pdf', ['receipt' => $payment->receipt, 'download' => 1]) }}">Download</a>
                             @else
                                 —
                             @endif
                         </td>
                         <td class="p-2 space-x-2">
                             @if ($payment->isPendingCheque())
+                                @if ($payment->cheque_status?->value === 'received')
+                                    <button type="button" class="underline" wire:click="markChequeDeposited({{ $payment->id }})">Mark deposited</button>
+                                @endif
                                 <button type="button" class="underline" wire:click="markChequeCleared({{ $payment->id }})">Mark cleared</button>
                                 <button type="button" class="underline" wire:click="markChequeBounced({{ $payment->id }})">Mark bounced</button>
                             @elseif ($payment->kind?->value === 'payment' && $payment->status?->countsAsSettled())
@@ -75,4 +80,20 @@
             </tbody>
         </table>
     </div>
+
+    <h3 class="mt-6 font-semibold">Audit history</h3>
+    <ul class="text-sm">
+        @forelse ($invoice->audits as $audit)
+            <li class="border-t py-2">
+                {{ $audit->created_at?->timezone('Asia/Kolkata')->format('d M Y H:i') }} IST
+                · {{ $audit->action }}
+                · {{ $audit->user?->name ?: 'System' }}
+                @if ($audit->reason)
+                    · {{ $audit->reason }}
+                @endif
+            </li>
+        @empty
+            <li>No billing audit entries yet.</li>
+        @endforelse
+    </ul>
 </x-filament-panels::page>

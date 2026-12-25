@@ -116,12 +116,10 @@ export default defineNuxtPlugin(() => {
 
   document.addEventListener('click', onConversionClick, true)
 
-  watch(measurementId, (id) => {
+  watch([measurementId, () => route.fullPath], ([id]) => {
     if (!id) {
       return
     }
-    // Initial load only. GA4 enhanced measurement records later history changes,
-    // so a second manual page_view here would duplicate client-side navigations.
     trackPage(route.fullPath, route.path)
   }, { immediate: true })
 })

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Enums\InvoiceDocumentStatus;
 use App\Enums\InvoicePaymentStatus;
 use App\Enums\PaymentMethod;
 use App\Filament\Clusters\BillingCluster;
@@ -113,7 +114,7 @@ class BillingDashboard extends Page
 
     private function filteredInvoices(): Builder
     {
-        $query = Invoice::query();
+        $query = Invoice::query()->where('document_status', InvoiceDocumentStatus::Issued);
 
         if ($this->from !== '') {
             $query->whereDate('invoice_date', '>=', $this->from);

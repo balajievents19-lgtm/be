@@ -43,14 +43,12 @@ class ContactController extends Controller
         ]);
 
         $customer = $request->user('customer');
-        if (! $customer instanceof Customer) {
-            return $this->rejectEnquiry($request, 401, 'customer_auth_required');
+        if ($customer instanceof Customer) {
+            $phone = PhoneNumber::localTen($customer->phone);
+            $data['name'] = (string) $customer->name;
+            $data['email'] = $customer->email;
+            $data['mobile'] = $phone;
         }
-
-        $phone = PhoneNumber::localTen($customer->phone);
-        $data['name'] = (string) $customer->name;
-        $data['email'] = $customer->email;
-        $data['mobile'] = $phone;
 
         $eventTypeId = $request->integer('event_type_id') ?: null;
         if ($eventTypeId) {
@@ -63,7 +61,7 @@ class ContactController extends Controller
         $inquiry = new ContactInquiry($data);
 
         $inquiry->forceFill([
-            'customer_id' => $customer->id,
+            'customer_id' => $customer instanceof Customer ? $customer->id : null,
             'status' => ContactInquiryStatus::New,
             'priority' => ContactInquiryPriority::Medium,
             'ip_address' => $request->ip(),
@@ -74,7 +72,7 @@ class ContactController extends Controller
 
         Log::info('enquiry.accepted', [
             'inquiry_id' => $inquiry->id,
-            'customer_id' => $customer->id,
+            'customer_id' => $customer instanceof Customer ? $customer->id : null,
             'source' => $inquiry->source,
         ]);
 
@@ -105,7 +103,7 @@ class ContactController extends Controller
         $customer = $request->user('customer');
 
         if ($customer === null) {
-            return $this->rejectEnquiry($request, 401, 'customer_auth_required');
+            return null;
         }
 
         $customer->loadMissing('socialAccounts');

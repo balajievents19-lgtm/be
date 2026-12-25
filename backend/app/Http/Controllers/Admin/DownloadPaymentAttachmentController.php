@@ -15,8 +15,10 @@ class DownloadPaymentAttachmentController extends Controller
         Gate::authorize('view', $payment->invoice);
 
         abort_unless(filled($payment->attachment_path), 404);
-        abort_unless(Storage::disk('local')->exists($payment->attachment_path), 404);
+        $path = str_replace('\\', '/', (string) $payment->attachment_path);
+        abort_unless(str_starts_with($path, 'billing-attachments/') && ! str_contains($path, '..'), 404);
+        abort_unless(Storage::disk('local')->exists($path), 404);
 
-        return Storage::disk('local')->download($payment->attachment_path);
+        return Storage::disk('local')->download($path);
     }
 }

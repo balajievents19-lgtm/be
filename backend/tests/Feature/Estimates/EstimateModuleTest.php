@@ -42,7 +42,7 @@ class EstimateModuleTest extends TestCase
 
     public function test_estimate_numbers_follow_bre_year_sequence_and_are_unique(): void
     {
-        $year = (int) now()->format('Y');
+        $year = \App\Support\Analytics\AnalyticsClock::year();
         $generator = app(EstimateNumberGenerator::class);
 
         $first = $generator->next($year);

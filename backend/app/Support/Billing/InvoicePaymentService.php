@@ -380,7 +380,14 @@ final class InvoicePaymentService
     private function storeAttachment(mixed $file): ?string
     {
         if (is_string($file) && $file !== '') {
-            return $file;
+            $normalized = str_replace('\\', '/', $file);
+            if (! str_starts_with($normalized, 'billing-attachments/') || str_contains($normalized, '..')) {
+                throw ValidationException::withMessages([
+                    'attachment' => 'Upload a payment proof file.',
+                ]);
+            }
+
+            return $normalized;
         }
 
         if (! $file instanceof UploadedFile) {

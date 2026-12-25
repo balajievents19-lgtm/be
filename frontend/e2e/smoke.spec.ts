@@ -109,6 +109,20 @@ test('contact page keeps one h1 and a meta description', async ({ page }) => {
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/, { timeout: 15_000 })
 })
 
+test('guest visitors can open the contact enquiry form without login', async ({ page }) => {
+  await page.goto('/contact', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByLabel(/your name/i)).toBeVisible()
+  await expect(page.getByLabel(/^phone/i)).toBeVisible()
+  await expect(page.getByRole('button', { name: /submit/i })).toBeEnabled()
+  await expect(page.getByText(/login required/i)).toHaveCount(0)
+})
+
+test('homepage enquiry form is available without login', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('button', { name: /send enquiry/i })).toBeVisible()
+  await expect(page.getByText(/login required/i)).toHaveCount(0)
+})
+
 test('phone and WhatsApp clicks send GA4 conversion events', async ({ page }) => {
   await page.goto('/contact', { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => Boolean((window as Window & { __balajiGaMeasurementId?: string }).__balajiGaMeasurementId), null, { timeout: 15_000 })

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import FormsAppDatePicker from '~/components/forms/AppDatePicker.vue'
+import { isExactTenDigitMobile, sanitizeIndianMobileDigits } from '~/utils/formFields'
 import { trackGaEvent } from '~/utils/googleAnalytics'
 
 const props = defineProps<{
@@ -9,7 +10,7 @@ const props = defineProps<{
 
 const { submitContact } = usePublicForms()
 const route = useRoute()
-const { customer, loaded, openLogin, openRegister } = useCustomerAuth()
+const { customer, loaded } = useCustomerAuth()
 
 const form = reactive({
   name: '',
@@ -24,12 +25,11 @@ const sent = ref(false)
 const submitting = ref(false)
 const apiError = ref('')
 
+const identityLocked = computed(() => Boolean(customer.value))
+
 const applyCustomer = () => {
   const current = customer.value
   if (!current) {
-    form.name = ''
-    form.email = ''
-    form.phone = ''
     return
   }
   form.name = current.name || ''
@@ -40,12 +40,19 @@ const applyCustomer = () => {
 watch([customer, loaded], applyCustomer, { immediate: true })
 
 const canSubmitInquiry = computed(() => {
+  if (!customer.value) {
+    return true
+  }
   return Boolean(
-    customer.value
-    && customer.value.email_verified
+    (customer.value.verified_for_enquiry || customer.value.email_verified)
     && isExactTenDigitMobile(customer.value.phone || '')
   )
 })
+
+const onPhoneInput = (event: Event) => {
+  const el = event.target as HTMLInputElement
+  form.phone = sanitizeIndianMobileDigits(el.value)
+}
 
 const onSubmit = async (event: Event) => {
   event.preventDefault()
@@ -56,28 +63,39 @@ const onSubmit = async (event: Event) => {
     return
   }
 
-  if (!customer.value) {
-    apiError.value = 'Sign in with a verified account to send an inquiry.'
-    openLogin()
+  if (customer.value && !(customer.value.verified_for_enquiry || customer.value.email_verified)) {
+    apiError.value = 'Please verify your account before submitting an enquiry.'
     return
   }
 
-  if (!customer.value.email_verified) {
-    apiError.value = 'Verify your email address before sending an inquiry.'
-    return
-  }
-
-  if (!isExactTenDigitMobile(customer.value.phone || '')) {
+  if (customer.value && !isExactTenDigitMobile(customer.value.phone || '')) {
     apiError.value = 'Add a registered 10-digit mobile number on your account before sending an inquiry.'
+    return
+  }
+
+  const enquiryName = (customer.value?.name || form.name).trim()
+  const enquiryEmail = (customer.value?.email || form.email).trim()
+  const enquiryPhone = sanitizeIndianMobileDigits(customer.value?.phone || form.phone)
+
+  if (!enquiryName) {
+    apiError.value = 'Name is required so we can contact you.'
+    return
+  }
+  if (!enquiryEmail) {
+    apiError.value = 'Email is required so we can contact you.'
+    return
+  }
+  if (!isExactTenDigitMobile(enquiryPhone)) {
+    apiError.value = 'Enter a valid 10-digit Indian mobile number.'
     return
   }
 
   submitting.value = true
   try {
     await submitContact({
-      name: customer.value.name || form.name.trim(),
-      mobile: customer.value.phone || '',
-      email: customer.value.email,
+      name: enquiryName,
+      mobile: enquiryPhone,
+      email: enquiryEmail,
       subject: `Service inquiry: ${props.serviceTitle}`,
       message: form.message.trim() || `Inquiry for ${props.serviceTitle}`,
       service_interested: props.serviceTitle,
@@ -93,6 +111,11 @@ const onSubmit = async (event: Event) => {
     form.date = ''
     form.message = ''
     form.website = ''
+    if (!customer.value) {
+      form.name = ''
+      form.email = ''
+      form.phone = ''
+    }
   } catch (error: unknown) {
     const err = error as { data?: { message?: string }, message?: string }
     apiError.value = err?.data?.message || err?.message || 'Unable to send inquiry. Please try again.'
@@ -125,33 +148,11 @@ const onSubmit = async (event: Event) => {
       >
 
       <p
-        v-if="loaded && !customer"
+        v-if="loaded && customer && !(customer.verified_for_enquiry || customer.email_verified)"
         class="mb-2.5 text-[13px] leading-[20px] text-[#555]"
         role="status"
       >
-        Sign in with a verified account to send this inquiry.
-        <button
-          type="button"
-          class="text-brand-500 underline"
-          @click="openLogin()"
-        >
-          Login
-        </button>
-        or
-        <button
-          type="button"
-          class="text-brand-500 underline"
-          @click="openRegister()"
-        >
-          Register
-        </button>
-      </p>
-      <p
-        v-else-if="customer && !customer.email_verified"
-        class="mb-2.5 text-[13px] leading-[20px] text-[#555]"
-        role="status"
-      >
-        Verify your email before sending an inquiry.
+        Verify your account before sending an inquiry.
       </p>
       <p
         v-else-if="customer && !isExactTenDigitMobile(customer.phone || '')"
@@ -172,8 +173,8 @@ const onSubmit = async (event: Event) => {
           type="text"
           placeholder="Your Name"
           required
-          readonly
-          class="box-border h-[38px] w-full rounded-[3px] border border-solid border-[#cccccc] bg-[#fafafa] px-2.5 py-[5px] text-[13px] leading-[26px] text-[#333] italic outline-none"
+          :readonly="identityLocked"
+          class="box-border h-[38px] w-full rounded-[3px] border border-solid border-[#cccccc] px-2.5 py-[5px] text-[13px] leading-[26px] text-[#333] outline-none read-only:bg-[#fafafa] read-only:italic"
         >
       </div>
       <div class="input-box mb-2.5 block w-full">
@@ -186,8 +187,9 @@ const onSubmit = async (event: Event) => {
           v-model="form.email"
           type="email"
           placeholder="Email"
-          readonly
-          class="box-border h-[38px] w-full rounded-[3px] border border-solid border-[#cccccc] bg-[#fafafa] px-2.5 py-[5px] text-[13px] leading-[26px] text-[#333] italic outline-none"
+          required
+          :readonly="identityLocked"
+          class="box-border h-[38px] w-full rounded-[3px] border border-solid border-[#cccccc] px-2.5 py-[5px] text-[13px] leading-[26px] text-[#333] outline-none read-only:bg-[#fafafa] read-only:italic"
         >
       </div>
       <div class="input-box mb-2.5 block w-full">
@@ -197,14 +199,15 @@ const onSubmit = async (event: Event) => {
         >Phone</label>
         <input
           id="inquiry-phone"
-          v-model="form.phone"
+          :value="form.phone"
           type="text"
           placeholder="Phone"
           required
-          readonly
+          :readonly="identityLocked"
           maxlength="10"
           inputmode="numeric"
-          class="box-border h-[38px] w-full rounded-[3px] border border-solid border-[#cccccc] bg-[#fafafa] px-2.5 py-[5px] text-[13px] leading-[26px] text-[#333] italic outline-none"
+          class="box-border h-[38px] w-full rounded-[3px] border border-solid border-[#cccccc] px-2.5 py-[5px] text-[13px] leading-[26px] text-[#333] outline-none read-only:bg-[#fafafa] read-only:italic"
+          @input="onPhoneInput"
         >
       </div>
       <div class="input-box relative mb-2.5 block w-full">

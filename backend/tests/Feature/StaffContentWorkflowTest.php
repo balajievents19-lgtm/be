@@ -327,7 +327,7 @@ class StaffContentWorkflowTest extends TestCase
             'email' => 'guest@example.com',
             'message' => 'Hello',
             'website' => '',
-        ])->assertUnauthorized()->assertJsonPath('code', 'customer_auth_required');
+        ])->assertCreated()->assertJsonPath('data.customer_id', null);
     }
 
     public function test_android_home_external_media_is_approved_published_only(): void

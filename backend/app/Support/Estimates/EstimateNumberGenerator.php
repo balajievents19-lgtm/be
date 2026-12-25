@@ -3,6 +3,7 @@
 namespace App\Support\Estimates;
 
 use App\Models\EstimateNumberSequence;
+use App\Support\Analytics\AnalyticsClock;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
@@ -11,7 +12,7 @@ final class EstimateNumberGenerator
 {
     public function next(?int $year = null): string
     {
-        $year ??= (int) now()->format('Y');
+        $year ??= AnalyticsClock::year();
         $attempts = 0;
 
         while ($attempts < 5) {
