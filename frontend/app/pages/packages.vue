@@ -35,7 +35,7 @@ const orderedPackages = computed(() => {
 
     <main id="main-content">
       <SharedPageHeader
-        title="Packages"
+        title="Wedding Packages in Jhunjhunu"
         :breadcrumbs="breadcrumbs"
       />
 
@@ -44,6 +44,23 @@ const orderedPackages = computed(() => {
         aria-label="Packages"
       >
         <UContainer class="mx-auto max-w-[1170px]">
+          <p class="m-0 mb-8 text-center text-sm leading-6 text-[#666]">
+            Compare wedding packages for Jhunjhunu, Mandawa and Alsisar, then enquire for current availability.
+            <NuxtLink
+              to="/services"
+              class="text-brand-500 underline"
+            >View services</NuxtLink>
+            ·
+            <NuxtLink
+              to="/gallery"
+              class="text-brand-500 underline"
+            >See gallery</NuxtLink>
+            ·
+            <NuxtLink
+              to="/contact"
+              class="text-brand-500 underline"
+            >Send an enquiry</NuxtLink>
+          </p>
           <p
             v-if="failed"
             class="m-0 py-8 text-center text-sm text-[#888888]"

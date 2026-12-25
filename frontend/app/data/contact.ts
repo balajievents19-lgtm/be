@@ -50,7 +50,7 @@ export const contactInfoHeading = {
 } as const
 
 export const contactPageHeader = {
-  title: 'Contact Us'
+  title: 'Wedding Enquiry & Contact in Jhunjhunu'
 } as const
 
 export const contactBreadcrumbs: BreadcrumbItem[] = [
