@@ -4,7 +4,7 @@ import { Swiper, SwiperSlide } from 'swiper/vue'
 import { A11y, Autoplay, Keyboard, Pagination } from 'swiper/modules'
 import type { TestimonialItem } from '~/types/home'
 import { isExactTenDigitMobile, sanitizeIndianMobileDigits } from '~/utils/formFields'
-import { trackGaEvent } from '~/utils/googleAnalytics'
+import { trackGenerateLead } from '~/utils/googleAnalytics'
 
 import 'swiper/css'
 import 'swiper/css/pagination'
@@ -128,7 +128,7 @@ const onShareSubmit = async (event: Event) => {
 
   shareSubmitting.value = true
   try {
-    await submitContact({
+    const response = await submitContact({
       name: shareForm.name.trim(),
       mobile: shareForm.mobile.trim(),
       email: shareForm.email.trim(),
@@ -138,9 +138,10 @@ const onShareSubmit = async (event: Event) => {
       website: ''
     })
     shareSent.value = true
-    trackGaEvent('generate_lead', {
-      lead_source: 'share_story',
-      page_path: '/'
+    trackGenerateLead({
+      leadId: response?.data?.id,
+      formType: 'share_story',
+      pagePath: '/'
     })
     shareForm.name = ''
     shareForm.email = ''

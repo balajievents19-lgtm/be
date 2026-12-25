@@ -113,12 +113,12 @@ class SeoApiTest extends TestCase
         $this->getJson('/api/seo/resolve?type=packages')
             ->assertOk()
             ->assertJsonPath('data.meta.canonical', 'https://frontend.test/packages')
-            ->assertJsonPath('data.meta.title', 'Packages | Balaji Royal Events');
+            ->assertJsonPath('data.meta.title', 'Wedding Packages in Jhunjhunu, Mandawa & Alsisar | Balaji Royal Events');
 
         $this->getJson('/api/seo/resolve?type=contact')
             ->assertOk()
             ->assertJsonPath('data.meta.canonical', 'https://frontend.test/contact')
-            ->assertJsonPath('data.meta.title', 'Contact Us | Balaji Royal Events');
+            ->assertJsonPath('data.meta.title', 'Wedding Enquiry & Contact in Jhunjhunu | Balaji Royal Events');
     }
 
     public function test_seo_resolve_service_detail(): void

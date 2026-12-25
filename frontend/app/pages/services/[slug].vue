@@ -15,11 +15,10 @@ if (!service.value && !pending.value && !failed.value) {
   throw createError({ statusCode: 404, statusMessage: 'Service not found' })
 }
 
-const relatedNames = computed(() =>
+const relatedServices = computed(() =>
   (allServices.value ?? [])
     .filter(item => item.slug !== slug.value)
     .slice(0, 5)
-    .map(item => item.name)
 )
 
 const inquiryRef = ref<HTMLElement | null>(null)
@@ -88,7 +87,7 @@ const scrollToInquiry = () => {
             <div class="w-full px-[15px] min-[992px]:w-2/3 min-[992px]:mt-0 max-[991px]:mt-[30px]">
               <ServicesServiceDetailContent
                 :service="service"
-                :related-names="relatedNames"
+                :related-services="relatedServices"
                 @inquire="scrollToInquiry"
               />
               <ServicesServiceGallery :service="service" />

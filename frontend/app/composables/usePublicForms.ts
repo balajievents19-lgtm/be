@@ -24,7 +24,7 @@ export interface NewsletterPayload {
 /** Shared public write helpers — Sanctum CSRF + cookies, same as customer auth. */
 export const usePublicForms = () => {
   const submitContact = (payload: ContactPayload) =>
-    customerFetch('/contact', {
+    customerFetch<{ data?: { id?: number } }>('/contact', {
       method: 'POST',
       body: {
         ...payload,

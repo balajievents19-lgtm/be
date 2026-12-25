@@ -203,8 +203,8 @@ class SeoService
     {
         return $this->forStaticPage(
             '/packages',
-            'Packages',
-            'Explore '.$this->brand().' wedding and celebration packages across Rajasthan.'
+            'Wedding Packages in Jhunjhunu, Mandawa & Alsisar',
+            'Compare '.$this->brand().' wedding packages for Jhunjhunu, Mandawa and Alsisar, then enquire for current availability and pricing.'
         );
     }
 
@@ -392,14 +392,10 @@ class SeoService
      */
     public function forContact(): array
     {
-        $settings = $this->settings();
-
         return $this->forStaticPage(
             '/contact',
-            'Contact Us',
-            $settings->meta_description
-                ?: $settings->company_description
-                ?: 'Contact '.$this->brand().'. Phone, address, email, and contact form.'
+            'Wedding Enquiry & Contact in Jhunjhunu',
+            'Call, WhatsApp or send a wedding enquiry to '.$this->brand().' in Jhunjhunu, Rajasthan. Phone +91 9672155556.'
         );
     }
 

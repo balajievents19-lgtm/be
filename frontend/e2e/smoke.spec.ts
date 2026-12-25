@@ -123,6 +123,83 @@ test('homepage enquiry form is available without login', async ({ page }) => {
   await expect(page.getByText(/login required/i)).toHaveCount(0)
 })
 
+test('successful contact enquiry sends one generate_lead without PII', async ({ page }) => {
+  await page.route('**/api/contact', async (route) => {
+    if (route.request().method() !== 'POST') {
+      await route.continue()
+      return
+    }
+    await route.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: JSON.stringify({ data: { id: 9001, source: 'contact_page' } })
+    })
+  })
+  await page.goto('/contact', { waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(() => Boolean((window as Window & { __balajiGaMeasurementId?: string }).__balajiGaMeasurementId), null, { timeout: 15_000 })
+  await page.getByRole('textbox', { name: /your name/i }).fill('GA Test Guest')
+  await page.getByRole('textbox', { name: /^phone/i }).fill('9876543210')
+  await page.getByRole('textbox', { name: /your email/i }).fill('ga.test.guest@example.com')
+  await page.getByRole('textbox', { name: /^subject/i }).fill('GA conversion check')
+  await page.getByRole('textbox', { name: /your message/i }).fill('Designated Playwright lead tracking check.')
+  await page.getByRole('button', { name: /^submit$/i }).first().click()
+  await expect(page.getByText(/your message has been recorded/i)).toBeVisible()
+  const leads = await page.evaluate(() => {
+    const dataLayer = (window as Window & { dataLayer?: unknown[] }).dataLayer || []
+    return dataLayer
+      .map((entry) => {
+        try {
+          return Array.from(entry as ArrayLike<unknown>)
+        } catch {
+          return []
+        }
+      })
+      .filter(entry => entry[0] === 'event' && entry[1] === 'generate_lead')
+      .map(entry => entry[2] as Record<string, string>)
+  })
+  expect(leads).toHaveLength(1)
+  expect(leads[0]?.form_type).toBe('contact_page')
+  expect(leads[0]?.page_path).toBe('/contact')
+  expect(JSON.stringify(leads[0])).not.toMatch(/GA Test Guest|9876543210|ga\.test\.guest@example.com/i)
+})
+
+test('failed contact enquiry does not send generate_lead', async ({ page }) => {
+  await page.route('**/api/contact', async (route) => {
+    if (route.request().method() !== 'POST') {
+      await route.continue()
+      return
+    }
+    await route.fulfill({
+      status: 422,
+      contentType: 'application/json',
+      body: JSON.stringify({ message: 'Enter exactly 10 digits with no +91, spaces, or punctuation.', errors: { mobile: ['Enter exactly 10 digits with no +91, spaces, or punctuation.'] } })
+    })
+  })
+  await page.goto('/contact', { waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(() => Boolean((window as Window & { __balajiGaMeasurementId?: string }).__balajiGaMeasurementId), null, { timeout: 15_000 })
+  await page.getByRole('textbox', { name: /your name/i }).fill('GA Test Guest')
+  await page.getByRole('textbox', { name: /^phone/i }).fill('9876543210')
+  await page.getByRole('textbox', { name: /your email/i }).fill('ga.test.guest@example.com')
+  await page.getByRole('textbox', { name: /^subject/i }).fill('GA conversion check')
+  await page.getByRole('textbox', { name: /your message/i }).fill('Designated Playwright failed lead check.')
+  await page.getByRole('button', { name: /^submit$/i }).first().click()
+  await expect(page.getByText(/enter exactly 10 digits/i)).toBeVisible()
+  const leadCount = await page.evaluate(() => {
+    const dataLayer = (window as Window & { dataLayer?: unknown[] }).dataLayer || []
+    return dataLayer
+      .map((entry) => {
+        try {
+          return Array.from(entry as ArrayLike<unknown>)
+        } catch {
+          return []
+        }
+      })
+      .filter(entry => entry[0] === 'event' && entry[1] === 'generate_lead')
+      .length
+  })
+  expect(leadCount).toBe(0)
+})
+
 test('phone and WhatsApp clicks send GA4 conversion events', async ({ page }) => {
   await page.goto('/contact', { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => Boolean((window as Window & { __balajiGaMeasurementId?: string }).__balajiGaMeasurementId), null, { timeout: 15_000 })

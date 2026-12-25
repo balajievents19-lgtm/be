@@ -2,7 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import FormsAppDatePicker from '~/components/forms/AppDatePicker.vue'
 import { isExactTenDigitMobile, sanitizeIndianMobileDigits } from '~/utils/formFields'
-import { trackGaEvent } from '~/utils/googleAnalytics'
+import { trackGenerateLead } from '~/utils/googleAnalytics'
 
 const props = defineProps<{
   serviceTitle: string
@@ -92,7 +92,7 @@ const onSubmit = async (event: Event) => {
 
   submitting.value = true
   try {
-    await submitContact({
+    const response = await submitContact({
       name: enquiryName,
       mobile: enquiryPhone,
       email: enquiryEmail,
@@ -104,9 +104,11 @@ const onSubmit = async (event: Event) => {
       website: ''
     })
     sent.value = true
-    trackGaEvent('generate_lead', {
-      lead_source: 'service_inquiry',
-      page_path: route.path
+    trackGenerateLead({
+      leadId: response?.data?.id,
+      formType: 'service_inquiry',
+      pagePath: route.path,
+      serviceCategory: props.serviceTitle
     })
     form.date = ''
     form.message = ''

@@ -302,7 +302,7 @@ onUnmounted(() => {
           <h1
             class="m-0 font-light text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)] max-[639px]:text-[30px] max-[639px]:leading-10 max-[991px]:text-[36px] max-[991px]:leading-[48px] min-[992px]:text-[40px] min-[992px]:leading-[56px] min-[1400px]:text-[48px] min-[1400px]:leading-[70px]"
           >
-            Unforgettable Moments
+            Wedding Planning in Jhunjhunu
           </h1>
           <p
             class="m-0 mt-3 text-base leading-6 text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)] min-[992px]:text-lg min-[992px]:leading-7"

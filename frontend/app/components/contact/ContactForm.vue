@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { isExactTenDigitMobile } from '~/utils/formFields'
-import { trackGaEvent } from '~/utils/googleAnalytics'
+import { trackGenerateLead } from '~/utils/googleAnalytics'
 
 const route = useRoute()
 const { submitContact } = usePublicForms()
@@ -117,7 +117,7 @@ const onSubmit = async (event: Event) => {
 
   submitting.value = true
   try {
-    await submitContact({
+    const response = await submitContact({
       name: customer.value?.name || form.name.trim(),
       mobile: customer.value?.phone || form.mobile.trim(),
       email: customer.value?.email || form.email.trim(),
@@ -128,9 +128,11 @@ const onSubmit = async (event: Event) => {
       website: ''
     })
     submitted.value = true
-    trackGaEvent('generate_lead', {
-      lead_source: enquiryContext.value?.source ?? 'contact_page',
-      page_path: route.path
+    trackGenerateLead({
+      leadId: response?.data?.id,
+      formType: enquiryContext.value?.source ?? 'contact_page',
+      pagePath: route.path,
+      serviceCategory: enquiryContext.value?.interested ?? null
     })
     form.name = customer.value?.name || ''
     form.mobile = customer.value?.phone || ''

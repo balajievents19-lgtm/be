@@ -22,6 +22,16 @@ export const shouldTrackPublicPath = (path: string): boolean => {
 
 export type GaConversionEvent = 'phone_click' | 'whatsapp_click' | 'generate_lead'
 
+export interface GenerateLeadInput {
+  leadId?: number | string | null
+  formType: string
+  pagePath: string
+  serviceCategory?: string | null
+}
+
+const LEAD_STORAGE_PREFIX = 'bre_ga_generate_lead:'
+const SAFE_LEAD_PARAM = /^[a-z0-9/_-]{1,80}$/i
+
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void
@@ -56,6 +66,56 @@ export const classifyGaConversionHref = (href: string | null | undefined): 'phon
   return null
 }
 
+const safeLeadValue = (value: string | null | undefined): string | null => {
+  const trimmed = String(value || '').trim()
+  if (!trimmed || !SAFE_LEAD_PARAM.test(trimmed)) {
+    return null
+  }
+  return trimmed
+}
+
+/** Keep only non-personal generate_lead parameters. */
+export const sanitizeGenerateLeadParams = (input: GenerateLeadInput): Record<string, string> | null => {
+  const leadId = String(input.leadId ?? '').trim()
+  if (!/^\d+$/.test(leadId)) {
+    return null
+  }
+
+  const formType = safeLeadValue(input.formType)
+  const pagePath = String(input.pagePath || '').split('?')[0]?.split('#')[0] || '/'
+  if (!formType || !pagePath.startsWith('/')) {
+    return null
+  }
+
+  const params: Record<string, string> = {
+    form_type: formType,
+    page_path: pagePath
+  }
+
+  const serviceCategory = String(input.serviceCategory || '').trim()
+  if (serviceCategory && /^[A-Za-z0-9 &/_-]{1,80}$/.test(serviceCategory) && !serviceCategory.includes('@')) {
+    params.service_category = serviceCategory
+  }
+
+  return params
+}
+
+const leadAlreadyTracked = (leadId: string): boolean => {
+  try {
+    return sessionStorage.getItem(LEAD_STORAGE_PREFIX + leadId) === '1'
+  } catch {
+    return false
+  }
+}
+
+const markLeadTracked = (leadId: string): void => {
+  try {
+    sessionStorage.setItem(LEAD_STORAGE_PREFIX + leadId, '1')
+  } catch {
+    // Ignore storage failures; the in-memory caller still sends one event.
+  }
+}
+
 /** Send a GA4 event only after the public measurement ID is initialized. */
 export const trackGaEvent = (name: GaConversionEvent, params: Record<string, string> = {}): void => {
   if (typeof window === 'undefined') {
@@ -71,4 +131,24 @@ export const trackGaEvent = (name: GaConversionEvent, params: Record<string, str
     send_to: id,
     ...params
   })
+}
+
+/**
+ * Fire generate_lead once, and only after the API returns a saved enquiry id.
+ * Never include names, phones, emails or message text.
+ */
+export const trackGenerateLead = (input: GenerateLeadInput): boolean => {
+  const params = sanitizeGenerateLeadParams(input)
+  const leadId = String(input.leadId ?? '').trim()
+  if (!params || leadAlreadyTracked(leadId)) {
+    return false
+  }
+
+  if (typeof window === 'undefined' || !window.__balajiGaMeasurementId || typeof window.gtag !== 'function') {
+    return false
+  }
+
+  markLeadTracked(leadId)
+  trackGaEvent('generate_lead', params)
+  return true
 }

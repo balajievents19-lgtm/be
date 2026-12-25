@@ -3,7 +3,7 @@ import type { Service } from '~/types/service'
 
 const props = defineProps<{
   service: Service
-  relatedNames?: string[]
+  relatedServices?: Service[]
 }>()
 
 const emit = defineEmits<{
@@ -17,12 +17,7 @@ const descriptionText = computed(() =>
 
 const fullDescriptionHtml = computed(() => props.service.full_description || '')
 
-const features = computed(() => {
-  if (props.relatedNames?.length) {
-    return props.relatedNames
-  }
-  return props.service.name ? [props.service.name] : []
-})
+const relatedServices = computed(() => props.relatedServices ?? [])
 
 const imageSrc = computed(() =>
   props.service.banner_image
@@ -59,7 +54,7 @@ const imageSrc = computed(() =>
       >
         <img
           :src="imageSrc"
-          :alt="service.name"
+          :alt="`${service.name} by Balaji Royal Events in Jhunjhunu, Rajasthan`"
           class="block h-auto w-full"
           width="800"
           height="500"
@@ -69,17 +64,39 @@ const imageSrc = computed(() =>
         >
       </div>
       <h3 class="m-0 mt-5 text-lg font-semibold leading-6 text-[#333333]">
-        {{ service.name }} Features
+        Related wedding services
       </h3>
       <ul class="customList m-0 list-none p-0 pt-[15px]">
         <li
-          v-for="feature in features"
-          :key="feature"
+          v-for="related in relatedServices"
+          :key="related.slug"
           class="relative inline-block w-full py-0 pr-0 pl-[22px] text-sm leading-7 text-[#333] before:absolute before:top-px before:left-0 before:font-['untitled-font-20'] before:text-xs before:leading-7 before:text-[#8ec24f] before:content-['\7d'] max-[479px]:w-full min-[480px]:w-[49%]"
         >
-          {{ feature }}
+          <NuxtLink
+            :to="`/services/${related.slug}`"
+            class="text-brand-500 underline hover:text-brand-600"
+          >
+            {{ related.name }}
+          </NuxtLink>
         </li>
       </ul>
+      <p class="m-0 mt-4 text-sm leading-6 text-[#555]">
+        Serving weddings and events in Jhunjhunu, Mandawa, Alsisar and nearby Rajasthan.
+        <NuxtLink
+          to="/packages"
+          class="text-brand-500 underline"
+        >View packages</NuxtLink>
+        ·
+        <NuxtLink
+          to="/gallery"
+          class="text-brand-500 underline"
+        >See gallery</NuxtLink>
+        ·
+        <NuxtLink
+          to="/contact"
+          class="text-brand-500 underline"
+        >Send an enquiry</NuxtLink>
+      </p>
 
       <div class="mt-6 flex flex-wrap gap-3">
         <button

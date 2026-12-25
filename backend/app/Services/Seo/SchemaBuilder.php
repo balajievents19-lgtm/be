@@ -283,8 +283,11 @@ class SchemaBuilder
             ],
             'image' => $image,
             'areaServed' => [
-                '@type' => 'AdministrativeArea',
-                'name' => 'Rajasthan',
+                ['@type' => 'City', 'name' => 'Jhunjhunu'],
+                ['@type' => 'City', 'name' => 'Mandawa'],
+                ['@type' => 'City', 'name' => 'Alsisar'],
+                ['@type' => 'City', 'name' => 'Khetri'],
+                ['@type' => 'AdministrativeArea', 'name' => 'Rajasthan'],
             ],
         ]);
     }

@@ -4,7 +4,7 @@ import FormsAppDatePicker from '~/components/forms/AppDatePicker.vue'
 import FormsAppEventTypeSelect from '~/components/forms/AppEventTypeSelect.vue'
 import FormsAppLocationPicker from '~/components/forms/AppLocationPicker.vue'
 import { isExactTenDigitMobile, sanitizeIndianMobileDigits } from '~/utils/formFields'
-import { trackGaEvent } from '~/utils/googleAnalytics'
+import { trackGenerateLead } from '~/utils/googleAnalytics'
 
 interface SearchForm {
   name: string
@@ -121,7 +121,7 @@ const search = async () => {
 
   submitting.value = true
   try {
-    await submitContact({
+    const response = await submitContact({
       name: enquiryName,
       mobile: enquiryMobile,
       email: customer.value?.email || null,
@@ -142,9 +142,11 @@ const search = async () => {
     })
 
     submitted.value = true
-    trackGaEvent('generate_lead', {
-      lead_source: 'slider',
-      page_path: '/'
+    trackGenerateLead({
+      leadId: response?.data?.id,
+      formType: 'slider',
+      pagePath: '/',
+      serviceCategory: selected.name
     })
     form.name = customer.value?.name || ''
     form.mobile = customer.value?.phone || ''
