@@ -35,6 +35,10 @@ class EstimatePolicy
 
     public function delete(User $user, Estimate $estimate): bool
     {
+        if ($estimate->invoice()->exists()) {
+            return false;
+        }
+
         return $this->allows($user, 'delete');
     }
 
@@ -52,5 +56,11 @@ class EstimatePolicy
     {
         return $this->allows($user, 'view')
             && $user->hasRole(AdminModules::ROLE_SUPER_ADMIN);
+    }
+
+    public function convertToBill(User $user, Estimate $estimate): bool
+    {
+        return $this->allows($user, 'update')
+            && $user->can('billing.create');
     }
 }

@@ -55,6 +55,16 @@ class Customer extends Authenticatable implements CanResetPasswordContract
         return $this->hasMany(CustomerSocialAccount::class);
     }
 
+    public function estimates(): HasMany
+    {
+        return $this->hasMany(Estimate::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
     public function loginSessions(): HasMany
     {
         return $this->hasMany(CustomerSession::class);

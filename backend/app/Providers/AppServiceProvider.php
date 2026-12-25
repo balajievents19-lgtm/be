@@ -6,6 +6,7 @@ use App\Contracts\NavigationRepository;
 use App\Models\BlogCategory;
 use App\Models\BlogPost;
 use App\Models\CtaSection;
+use App\Models\Estimate;
 use App\Models\EventOverview;
 use App\Models\EventType;
 use App\Models\ExternalMedia;
@@ -104,6 +105,10 @@ class AppServiceProvider extends ServiceProvider
 
             // Hard deny: non-Super Admin attempting assignRoles.
             if ($ability === 'assignRoles' && ! AdminUserSecurity::canManageRoles($user)) {
+                return false;
+            }
+
+            if (in_array($ability, ['delete', 'forceDelete'], true) && $model instanceof Estimate && $model->invoice()->exists()) {
                 return false;
             }
 

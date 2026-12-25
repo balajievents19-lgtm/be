@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\DownloadEstimateCustomerPdfController;
+use App\Http\Controllers\Admin\DownloadInvoicePdfController;
+use App\Http\Controllers\Admin\DownloadPaymentAttachmentController;
+use App\Http\Controllers\Admin\DownloadReceiptPdfController;
 use App\Http\Controllers\AdminMediaPreviewController;
 use App\Http\Controllers\MediaDisplayController;
 use App\Http\Controllers\RobotsController;
@@ -31,3 +34,15 @@ Route::get('/storage/{path}', ServePublicStorageController::class)
 Route::middleware(['web', 'auth', DenyCustomerAdminAccess::class])
     ->get('/admin/estimates/{estimate}/pdf', DownloadEstimateCustomerPdfController::class)
     ->name('admin.estimates.pdf');
+
+Route::middleware(['web', 'auth', DenyCustomerAdminAccess::class])
+    ->get('/admin/invoices/{invoice}/pdf', DownloadInvoicePdfController::class)
+    ->name('admin.invoices.pdf');
+
+Route::middleware(['web', 'auth', DenyCustomerAdminAccess::class])
+    ->get('/admin/receipts/{receipt}/pdf', DownloadReceiptPdfController::class)
+    ->name('admin.receipts.pdf');
+
+Route::middleware(['web', 'auth', DenyCustomerAdminAccess::class])
+    ->get('/admin/payments/{payment}/attachment', DownloadPaymentAttachmentController::class)
+    ->name('admin.payments.attachment');

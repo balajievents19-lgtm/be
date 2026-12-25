@@ -4,7 +4,9 @@ namespace App\Filament\Resources\Estimates\Tables;
 
 use App\Enums\EstimateStatus;
 use App\Filament\Resources\Estimates\EstimateResource;
+use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Models\Estimate;
+use App\Support\Billing\EstimateToInvoiceConverter;
 use App\Support\Estimates\EstimatePersister;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -49,6 +51,20 @@ class EstimatesTable
                         $copy = app(EstimatePersister::class)->duplicate($record, Auth::user());
                         redirect(EstimateResource::getUrl('edit', ['record' => $copy]));
                     }),
+                Action::make('convertToBill')
+                    ->label('Convert to Bill')
+                    ->visible(fn (Estimate $record): bool => (Auth::user()?->can('convertToBill', $record) ?? false)
+                        && $record->displayStatus() === EstimateStatus::Accepted
+                        && $record->invoice === null)
+                    ->requiresConfirmation()
+                    ->action(function (Estimate $record): void {
+                        $invoice = app(EstimateToInvoiceConverter::class)->convert($record, Auth::user());
+                        redirect(InvoiceResource::getUrl('view', ['record' => $invoice]));
+                    }),
+                Action::make('viewInvoice')
+                    ->label('Invoice')
+                    ->visible(fn (Estimate $record): bool => $record->invoice !== null)
+                    ->url(fn (Estimate $record): string => InvoiceResource::getUrl('view', ['record' => $record->invoice])),
             ])
             ->defaultSort('id', 'desc');
     }

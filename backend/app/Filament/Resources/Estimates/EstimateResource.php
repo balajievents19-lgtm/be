@@ -59,6 +59,7 @@ class EstimateResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
+            ->with('invoice')
             ->withoutGlobalScopes([SoftDeletingScope::class]);
     }
 }

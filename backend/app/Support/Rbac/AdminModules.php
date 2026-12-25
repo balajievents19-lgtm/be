@@ -78,6 +78,7 @@ final class AdminModules
         'leads',
         'newsletter',
         'estimates',
+        'billing',
     ];
 
     /**
