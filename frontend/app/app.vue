@@ -18,7 +18,8 @@ useHead(() => {
       usesOptimizedPng
         ? { rel: 'icon' as const, type: 'image/png', sizes: '48x48', href: favicon }
         : { rel: 'icon' as const, type: 'image/x-icon', href: favicon },
-      { rel: 'shortcut icon' as const, type: usesOptimizedPng ? 'image/png' : 'image/x-icon', href: favicon }
+      { rel: 'shortcut icon' as const, type: usesOptimizedPng ? 'image/png' : 'image/x-icon', href: favicon },
+      { rel: 'alternate' as const, type: 'application/rss+xml', title: 'Balaji Royal Events Blog', href: '/rss.xml' }
     ],
     meta: verification
       ? [{ name: 'google-site-verification', content: verification }]

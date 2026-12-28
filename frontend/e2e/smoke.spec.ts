@@ -78,6 +78,14 @@ test('legacy corporate events URL redirects to services', async ({ request }) =>
   expect(response.headers().location || '').toMatch(/\/services\/?$/)
 })
 
+test('legacy birthday URLs redirect to services', async ({ request }) => {
+  for (const path of ['/services/birthday-celebration', '/services/birthday']) {
+    const response = await request.get(path, { maxRedirects: 0 })
+    expect(response.status()).toBe(301)
+    expect(response.headers().location || '').toMatch(/\/services\/?$/)
+  }
+})
+
 test('room allocation API is not publicly readable', async ({ request }) => {
   const apiBase = process.env.PLAYWRIGHT_API_BASE || 'http://127.0.0.1:8000'
   const response = await request.get(`${apiBase}/api/room-events`)
@@ -98,6 +106,8 @@ test('sitemap and robots stay reachable', async ({ request }) => {
   const robotsBody = await robots.text()
   expect(robotsBody).toMatch(/sitemap/i)
   expect(robotsBody).toMatch(/Disallow:\s*\/api/i)
+  const rss = await request.get('/rss.xml')
+  expect(rss.ok()).toBeTruthy()
 })
 
 test('packages page keeps enquiry workflow', async ({ page }) => {

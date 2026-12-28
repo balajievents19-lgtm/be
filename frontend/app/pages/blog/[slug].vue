@@ -7,7 +7,9 @@ const slug = computed(() => String(route.params.slug || ''))
 const seo = usePageSeo({ type: 'blog', slug: slug.value })
 const { data: post, pending, failed } = await useBlogPost(slug.value)
 const { data: settings } = useSettings()
-await seo
+const seoResult = await seo
+
+const shareUrl = computed(() => seoResult.meta.value.canonical || '')
 
 const breadcrumbs = computed(() => [
   { label: 'Home', to: '/' },
@@ -111,6 +113,11 @@ if (!post.value && !pending.value && !failed.value) {
               {{ post.excerpt }}
             </p>
 
+            <SharedShareBar
+              v-if="shareUrl"
+              :url="shareUrl"
+              :title="post.title"
+            />
             <SharedLeadCta
               heading="Planning a wedding like this?"
               whatsapp-message="Hello Balaji Royal Events, I read your wedding article and would like to enquire."

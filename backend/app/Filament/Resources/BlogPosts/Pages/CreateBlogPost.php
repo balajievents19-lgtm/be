@@ -25,4 +25,9 @@ class CreateBlogPost extends CreateRecord
     {
         $this->notifyModerationIfNeeded($this->getRecord());
     }
+
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('edit', ['record' => $this->getRecord()]);
+    }
 }

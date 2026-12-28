@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DownloadReceiptPdfController;
 use App\Http\Controllers\AdminMediaPreviewController;
 use App\Http\Controllers\MediaDisplayController;
 use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\RssController;
 use App\Http\Controllers\ServePublicStorageController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Middleware\DenyCustomerAdminAccess;
@@ -18,6 +19,7 @@ Route::get('/', function () {
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
+Route::get('/rss.xml', RssController::class)->name('rss');
 
 Route::get('/protected-media/{token}', MediaDisplayController::class)
     ->where('token', '[A-Za-z0-9\-_]+')

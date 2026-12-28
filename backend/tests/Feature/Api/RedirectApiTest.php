@@ -33,11 +33,25 @@ class RedirectApiTest extends TestCase
             'sort_order' => 2,
         ]);
 
-        $this->getJson('/api/redirects')
+        $response = $this->getJson('/api/redirects')
             ->assertOk()
-            ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.from_path', '/services/corporate-events')
-            ->assertJsonPath('data.0.to_url', '/services')
-            ->assertJsonPath('data.0.status_code', 301);
+            ->assertJsonFragment([
+                'from_path' => '/services/corporate-events',
+                'to_url' => '/services',
+                'status_code' => 301,
+            ])
+            ->assertJsonFragment([
+                'from_path' => '/services/birthday-celebration',
+                'to_url' => '/services',
+                'status_code' => 301,
+            ])
+            ->assertJsonFragment([
+                'from_path' => '/services/birthday',
+                'to_url' => '/services',
+                'status_code' => 301,
+            ]);
+
+        $paths = collect($response->json('data'))->pluck('from_path');
+        $this->assertFalse($paths->contains('/hidden-old'));
     }
 }

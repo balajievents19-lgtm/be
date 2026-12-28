@@ -39,6 +39,9 @@ class ManageSitemapSettings extends EditWebsiteSettingPage
             Placeholder::make('sitemap_url')
                 ->label('Sitemap Address')
                 ->content(WebsitePublishFields::previewUrl('/sitemap.xml')),
+            Placeholder::make('rss_url')
+                ->label('RSS Feed')
+                ->content(WebsitePublishFields::previewUrl('/rss.xml')),
         ];
     }
 

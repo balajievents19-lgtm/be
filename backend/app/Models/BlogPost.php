@@ -34,6 +34,7 @@ class BlogPost extends Model
         'seo_title',
         'seo_description',
         'seo_keywords',
+        'focus_keyword',
         'canonical_url',
         'opengraph_image',
         'schema_type',

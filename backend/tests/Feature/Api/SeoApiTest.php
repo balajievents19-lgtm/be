@@ -257,6 +257,18 @@ class SeoApiTest extends TestCase
         $this->assertStringNotContainsString('/gallery/reception-hall', $xml);
     }
 
+    public function test_rss_feed_lists_published_posts(): void
+    {
+        $this->createBlogPost();
+
+        $this->get('/rss.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/rss+xml; charset=UTF-8')
+            ->assertSee('<rss version="2.0">', false)
+            ->assertSee('https://frontend.test/blog/season-highlights', false)
+            ->assertSee('Season Highlights', false);
+    }
+
     public function test_robots_allows_public_and_disallows_admin(): void
     {
         $body = $this->get('/robots.txt')

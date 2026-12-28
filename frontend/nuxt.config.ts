@@ -79,6 +79,8 @@ export default defineNuxtConfig({
   routeRules: {
     '/': { prerender: false },
     '/services/corporate-events': { redirect: { to: '/services', statusCode: 301 } },
+    '/services/birthday-celebration': { redirect: { to: '/services', statusCode: 301 } },
+    '/services/birthday': { redirect: { to: '/services', statusCode: 301 } },
     // Production Nginx sends unknown paths to Nuxt. Proxy display images to Laravel.
     '/protected-media/**': { proxy: 'http://127.0.0.1:8000/protected-media/**' },
     '/up': { proxy: 'http://127.0.0.1:8000/up' },

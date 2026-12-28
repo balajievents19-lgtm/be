@@ -21,6 +21,8 @@ class SeoService
 {
     public const SITEMAP_CACHE_KEY = 'seo.sitemap.xml';
 
+    public const RSS_CACHE_KEY = 'seo.rss.xml';
+
     public const GLOBAL_SCHEMA_CACHE_KEY = 'seo.schema.global';
 
     protected ?Setting $settings = null;
@@ -526,6 +528,15 @@ class SeoService
         });
     }
 
+    public function rssXml(): string
+    {
+        $ttl = (int) config('seo.sitemap_cache_ttl', 3600);
+
+        return Cache::remember(self::RSS_CACHE_KEY, $ttl, function () {
+            return $this->buildRssXml();
+        });
+    }
+
     public function robotsTxt(): string
     {
         $settings = $this->settings();
@@ -572,6 +583,7 @@ class SeoService
     public function clearCache(): void
     {
         Cache::forget(self::SITEMAP_CACHE_KEY);
+        Cache::forget(self::RSS_CACHE_KEY);
         Cache::forget(self::GLOBAL_SCHEMA_CACHE_KEY);
         Cache::forget(ContentCache::SEO_HOME);
         Cache::forget(ContentCache::SEO_WEBSITE);
@@ -677,6 +689,48 @@ class SeoService
         }
 
         $xml[] = '</urlset>';
+
+        return implode("\n", $xml)."\n";
+    }
+
+    private function buildRssXml(): string
+    {
+        $site = $this->siteUrl();
+        $brand = $this->brand();
+        $description = (string) ($this->settings()->meta_description ?: $this->settings()->company_description ?: $brand);
+
+        $items = [];
+        BlogPost::query()
+            ->published()
+            ->ordered()
+            ->limit(30)
+            ->get(['id', 'title', 'slug', 'excerpt', 'seo_description', 'published_at', 'updated_at'])
+            ->each(function (BlogPost $post) use (&$items, $site): void {
+                $url = $site.'/blog/'.$post->slug;
+                $summary = trim((string) ($post->seo_description ?: $post->excerpt ?: $post->title));
+                $published = optional($post->published_at)->toRssString() ?: now()->toRssString();
+
+                $items[] = '    <item>';
+                $items[] = '      <title>'.e($post->title).'</title>';
+                $items[] = '      <link>'.e($url).'</link>';
+                $items[] = '      <guid isPermaLink="true">'.e($url).'</guid>';
+                $items[] = '      <pubDate>'.e($published).'</pubDate>';
+                $items[] = '      <description>'.e($summary).'</description>';
+                $items[] = '    </item>';
+            });
+
+        $xml = [
+            '<?xml version="1.0" encoding="UTF-8"?>',
+            '<rss version="2.0">',
+            '  <channel>',
+            '    <title>'.e($brand).'</title>',
+            '    <link>'.e($site.'/blog').'</link>',
+            '    <description>'.e($description).'</description>',
+            '    <language>en-IN</language>',
+            ...$items,
+            '  </channel>',
+            '</rss>',
+        ];
 
         return implode("\n", $xml)."\n";
     }

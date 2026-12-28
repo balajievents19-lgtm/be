@@ -4,7 +4,10 @@ namespace App\Filament\Resources\BlogPosts\Schemas;
 
 use App\Filament\Support\WebsitePublishFields;
 use App\Support\Brand;
+use App\Support\Seo\SeoAnalyzer;
+use App\Support\Seo\ShareLinks;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -14,7 +17,9 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 class BlogPostForm
@@ -132,16 +137,76 @@ class BlogPostForm
 
                         Tab::make('SEO')
                             ->schema([
+                                Section::make('Search preview')
+                                    ->schema([
+                                        Placeholder::make('serp_preview')
+                                            ->label('Google preview')
+                                            ->content(function (Get $get): HtmlString {
+                                                $title = e((string) ($get('seo_title') ?: $get('title') ?: 'Post title'));
+                                                $url = e(WebsitePublishFields::previewUrl(
+                                                    filled($get('slug')) ? '/blog/'.$get('slug') : '/blog'
+                                                ));
+                                                $description = e(Str::limit((string) ($get('seo_description') ?: $get('excerpt') ?: 'Add a meta description.'), 160));
+
+                                                return new HtmlString(
+                                                    '<div class="space-y-1 text-sm">'
+                                                    .'<div class="text-[#1a0dab] text-base">'.$title.'</div>'
+                                                    .'<div class="text-[#006621]">'.$url.'</div>'
+                                                    .'<div class="text-gray-600">'.$description.'</div>'
+                                                    .'</div>'
+                                                );
+                                            })
+                                            ->columnSpanFull(),
+                                        Placeholder::make('seo_score')
+                                            ->label('SEO score')
+                                            ->content(function (Get $get): string {
+                                                $result = app(SeoAnalyzer::class)->analyze(
+                                                    (string) ($get('seo_title') ?: $get('title')),
+                                                    (string) ($get('seo_description') ?: $get('excerpt')),
+                                                    (string) $get('focus_keyword'),
+                                                    (string) $get('content'),
+                                                    (string) $get('slug'),
+                                                );
+                                                $issues = collect($result['checks'])->where('ok', false)->pluck('detail')->all();
+
+                                                return $result['score'].'/100. '.($issues === [] ? 'Looks good.' : implode(' ', $issues));
+                                            })
+                                            ->columnSpanFull(),
+                                        Placeholder::make('share_kit')
+                                            ->label('Share this post')
+                                            ->content(function (Get $get): HtmlString {
+                                                if (! filled($get('slug'))) {
+                                                    return new HtmlString('Save the post first, then share the website URL.');
+                                                }
+
+                                                $url = WebsitePublishFields::previewUrl('/blog/'.$get('slug'));
+                                                $links = ShareLinks::for($url, (string) ($get('title') ?: 'Blog post'));
+                                                $html = collect($links)->map(
+                                                    fn (string $href, string $label): string => '<a class="mr-3 text-primary-600 underline" href="'.e($href).'" target="_blank" rel="noopener noreferrer">'.e($label).'</a>'
+                                                )->implode('');
+
+                                                return new HtmlString($html);
+                                            })
+                                            ->columnSpanFull(),
+                                    ]),
                                 Section::make()
                                     ->columns(2)
                                     ->schema([
+                                        TextInput::make('focus_keyword')
+                                            ->label('Focus keyword')
+                                            ->maxLength(120)
+                                            ->live(onBlur: true)
+                                            ->helperText('One main phrase for this post, for example wedding planner Jhunjhunu.')
+                                            ->columnSpanFull(),
                                         TextInput::make('seo_title')
                                             ->label('SEO Title')
                                             ->maxLength(255)
+                                            ->live(onBlur: true)
                                             ->columnSpanFull(),
                                         Textarea::make('seo_description')
                                             ->label('SEO Description')
                                             ->rows(3)
+                                            ->live(onBlur: true)
                                             ->columnSpanFull(),
                                         Textarea::make('seo_keywords')
                                             ->label('SEO Keywords')
@@ -151,6 +216,7 @@ class BlogPostForm
                                             ->label('Canonical URL')
                                             ->url()
                                             ->maxLength(255)
+                                            ->helperText('Leave blank to use the official website URL. Do not enter another website.')
                                             ->columnSpanFull(),
                                         Select::make('schema_type')
                                             ->label('Schema Type')
