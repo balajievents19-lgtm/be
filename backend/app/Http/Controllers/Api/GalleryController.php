@@ -120,7 +120,7 @@ class GalleryController extends Controller
                         'id' => $category->id,
                         'name' => $category->name,
                         'slug' => $category->slug,
-                        'description' => $category->description,
+                        'description' => GalleryCategoryResource::readableDescription($category->description),
                     ],
                     'items' => GalleryItemResource::collection($items)->resolve(),
                 ],

@@ -10,7 +10,7 @@ export interface BreadcrumbItem {
 }
 
 export const faqPageHeader = {
-  title: 'FAQ’s'
+  title: 'Wedding Planning FAQs for Jhunjhunu'
 } as const
 
 export const faqBreadcrumbs: BreadcrumbItem[] = [

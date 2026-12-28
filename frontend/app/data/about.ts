@@ -5,7 +5,7 @@ export interface BreadcrumbItem {
 
 /** Content from reference/bootstrap-master/about.html */
 export const aboutPageHeader = {
-  title: 'About Us'
+  title: 'About Our Wedding Planning Team in Jhunjhunu'
 } as const
 
 export const aboutBreadcrumbs: BreadcrumbItem[] = [

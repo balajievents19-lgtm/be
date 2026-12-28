@@ -76,6 +76,22 @@ class GalleryApiTest extends TestCase
             ->assertJsonCount(1, 'data.items');
     }
 
+    public function test_gallery_category_description_inserts_missing_sentence_space(): void
+    {
+        $item = $this->createGalleryItem();
+        $item->category->forceFill([
+            'description' => 'DJ setups and professional sound for celebrations.Concert-quality sound systems.',
+        ])->save();
+
+        $this->getJson('/api/gallery/categories')
+            ->assertOk()
+            ->assertJsonPath('data.0.description', 'DJ setups and professional sound for celebrations. Concert-quality sound systems.');
+
+        $this->getJson('/api/gallery/categories/'.$item->category->slug)
+            ->assertOk()
+            ->assertJsonPath('data.category.description', 'DJ setups and professional sound for celebrations. Concert-quality sound systems.');
+    }
+
     public function test_gallery_show_404_when_inactive(): void
     {
         $this->createGalleryItem(['status' => false]);

@@ -29,7 +29,7 @@ const breadcrumbs = [
 
     <main id="main-content">
       <SharedPageHeader
-        title="Services"
+        title="Wedding and Event Services in Jhunjhunu"
         :breadcrumbs="breadcrumbs"
       />
 

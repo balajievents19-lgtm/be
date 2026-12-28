@@ -15,7 +15,7 @@ await seo
     <LayoutAppHeader />
     <main id="main-content">
       <SharedPageHeader
-        title="Videos & Media"
+        title="Wedding Videos and Media from Jhunjhunu"
         :breadcrumbs="[{ label: 'Home', to: '/' }, { label: 'Media' }]"
       />
       <MediaExternalMediaGrid

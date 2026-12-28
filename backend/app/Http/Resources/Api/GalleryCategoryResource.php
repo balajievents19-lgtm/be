@@ -32,13 +32,14 @@ class GalleryCategoryResource extends JsonResource
         ];
     }
 
-    private static function readableDescription(?string $description): ?string
+    public static function readableDescription(?string $description): ?string
     {
         if ($description === null) {
             return null;
         }
 
         $normalized = preg_replace('/\s*,\s*/', ', ', $description) ?? $description;
+        $normalized = preg_replace('/\.(\p{L})/u', '. $1', $normalized) ?? $normalized;
 
         return preg_replace('/\s{2,}/', ' ', $normalized) ?? $normalized;
     }

@@ -28,7 +28,7 @@ const postImage = (post: { featured_image: string | null, thumbnail: string | nu
 
     <main id="main-content">
       <SharedPageHeader
-        title="Blog"
+        title="Wedding Planning Blog from Jhunjhunu"
         :breadcrumbs="breadcrumbs"
       />
 

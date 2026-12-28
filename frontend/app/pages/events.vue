@@ -20,7 +20,7 @@ const eventLink = (item: { link_url: string | null }) => item.link_url || '/cont
 
     <main id="main-content">
       <SharedPageHeader
-        title="Events"
+        title="Wedding and Celebration Events in Jhunjhunu"
         :breadcrumbs="[{ label: 'Home', to: '/' }, { label: 'Events' }]"
       />
 

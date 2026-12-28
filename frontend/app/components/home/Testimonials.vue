@@ -416,7 +416,7 @@ const onShareSubmit = async (event: Event) => {
             <article
               v-for="story in successStories"
               :key="story.id"
-              class="relative mt-[27px] block p-0 pt-1.5 min-[768px]:pl-[100px] max-[479px]:p-0"
+              class="relative mt-[27px] block pt-1.5 pl-[100px] max-[479px]:p-0"
             >
               <div
                 v-if="story.image"

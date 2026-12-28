@@ -2,6 +2,7 @@
 
 namespace App\Services\Seo;
 
+use App\Http\Resources\Api\GalleryCategoryResource;
 use App\Models\BlogPost;
 use App\Models\Faq;
 use App\Models\GalleryCategory;
@@ -149,7 +150,7 @@ class SeoService
 
         return $this->forStaticPage(
             '/about',
-            'About Us',
+            'About Our Wedding Planning Team in Jhunjhunu',
             $settings->company_description ?: $settings->meta_description,
             $settings->imageUrl($settings->about_image)
         );
@@ -162,8 +163,8 @@ class SeoService
     {
         return $this->forStaticPage(
             '/services',
-            'Services',
-            'Explore '.$this->brand().' wedding and event services across Rajasthan.'
+            'Wedding and Event Services in Jhunjhunu',
+            'Explore '.$this->brand().' wedding and event services in Jhunjhunu, Mandawa, Alsisar and nearby Rajasthan.'
         );
     }
 
@@ -215,8 +216,8 @@ class SeoService
     {
         return $this->forStaticPage(
             '/gallery',
-            'Gallery',
-            'Browse '.$this->brand().' gallery photos from weddings and celebrations by category.'
+            'Wedding and Event Gallery in Jhunjhunu',
+            'Browse '.$this->brand().' wedding and celebration photos from Jhunjhunu, Mandawa, Alsisar and nearby Rajasthan.'
         );
     }
 
@@ -242,9 +243,9 @@ class SeoService
 
         return [
             'meta' => $this->meta()->build([
-                'title' => $category->name.' Gallery | '.$company,
-                'description' => $category->description
-                    ?: ('Browse '.$category->name.' photos from '.$company.'.'),
+                'title' => $category->name.' Gallery in Jhunjhunu | '.$company,
+                'description' => GalleryCategoryResource::readableDescription($category->description)
+                    ?: ('Browse '.$category->name.' photos from '.$company.' in Jhunjhunu, Rajasthan.'),
                 'canonical' => $path,
                 'image' => $image,
                 'type' => 'website',
@@ -298,8 +299,8 @@ class SeoService
     {
         return $this->forStaticPage(
             '/blog',
-            'Blog',
-            'Latest news and updates from '.$this->brand().'.'
+            'Wedding Planning Blog from Jhunjhunu',
+            'Wedding planning ideas, décor stories and celebration updates from '.$this->brand().' in Jhunjhunu, Rajasthan.'
         );
     }
 
@@ -343,8 +344,8 @@ class SeoService
 
         return [
             'meta' => $this->meta()->build([
-                'title' => 'FAQ’s | '.(Brand::name($this->settings()->company_name)),
-                'description' => 'Frequently asked questions about '.$this->brand().' services, location, and contact details.',
+                'title' => 'Wedding Planning FAQs for Jhunjhunu | '.(Brand::name($this->settings()->company_name)),
+                'description' => 'Answers about '.$this->brand().' wedding services, Jhunjhunu office location, booking, and contact details.',
                 'canonical' => '/faq',
                 'type' => 'website',
             ]),
@@ -406,8 +407,8 @@ class SeoService
     {
         return $this->forStaticPage(
             '/events',
-            'Events',
-            'Wedding and celebration event highlights from '.$this->brand().' across Rajasthan.'
+            'Wedding and Celebration Events in Jhunjhunu',
+            'Wedding and celebration event highlights from '.$this->brand().' in Jhunjhunu, Mandawa, Alsisar and nearby Rajasthan.'
         );
     }
 
@@ -418,8 +419,8 @@ class SeoService
     {
         return $this->forStaticPage(
             '/media',
-            'Videos & Media',
-            'Watch '.$this->brand().' event highlights on YouTube and social platforms.'
+            'Wedding Videos and Media from Jhunjhunu',
+            'Watch '.$this->brand().' wedding and event highlights from Jhunjhunu and nearby Rajasthan on YouTube and social platforms.'
         );
     }
 

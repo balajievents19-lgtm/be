@@ -4,7 +4,7 @@ export interface BreadcrumbItem {
 }
 
 export const galleryPageHeader = {
-  title: 'Gallery'
+  title: 'Wedding and Event Gallery in Jhunjhunu'
 } as const
 
 export const galleryBreadcrumbs: BreadcrumbItem[] = [

@@ -235,6 +235,40 @@ test('tablet header keeps consultation reachable without horizontal overflow', a
   expect(overflow).toBeFalsy()
 })
 
+test('success story photos stay clear of the story text', async ({ page }) => {
+  for (const width of [390, 546, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+
+    const stories = page.locator('.story-block article')
+    await expect(stories.first()).toBeVisible()
+    const count = await stories.count()
+    expect(count).toBeGreaterThan(0)
+
+    for (let index = 0; index < count; index += 1) {
+      const article = stories.nth(index)
+      const image = article.locator('img')
+      const text = article.locator('p').first()
+      if (await image.count() === 0) {
+        continue
+      }
+
+      const imageBox = await image.boundingBox()
+      const textBox = await text.boundingBox()
+      expect(imageBox, `story ${index} image at ${width}px`).toBeTruthy()
+      expect(textBox, `story ${index} text at ${width}px`).toBeTruthy()
+
+      const overlaps = !(
+        imageBox!.x + imageBox!.width <= textBox!.x + 1
+        || imageBox!.x >= textBox!.x + textBox!.width - 1
+        || imageBox!.y + imageBox!.height <= textBox!.y + 1
+        || imageBox!.y >= textBox!.y + textBox!.height - 1
+      )
+      expect(overlaps, `story ${index} overlaps text at ${width}px`).toBeFalsy()
+    }
+  }
+})
+
 const detailPages = [
   '/services/wedding-planning',
   '/gallery/wedding_planner',

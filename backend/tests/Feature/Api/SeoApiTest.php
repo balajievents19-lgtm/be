@@ -103,12 +103,13 @@ class SeoApiTest extends TestCase
         $this->getJson('/api/seo/resolve?type=about')
             ->assertOk()
             ->assertJsonPath('data.meta.canonical', 'https://frontend.test/about')
+            ->assertJsonPath('data.meta.title', 'About Our Wedding Planning Team in Jhunjhunu | Balaji Royal Events')
             ->assertJsonPath('data.meta.open_graph.url', 'https://frontend.test/about');
 
         $this->getJson('/api/seo/resolve?type=services')
             ->assertOk()
             ->assertJsonPath('data.meta.canonical', 'https://frontend.test/services')
-            ->assertJsonPath('data.meta.title', 'Services | Balaji Royal Events');
+            ->assertJsonPath('data.meta.title', 'Wedding and Event Services in Jhunjhunu | Balaji Royal Events');
 
         $this->getJson('/api/seo/resolve?type=packages')
             ->assertOk()
@@ -143,16 +144,20 @@ class SeoApiTest extends TestCase
     {
         $item = $this->createGalleryItem();
         $category = $item->category;
+        $category->forceFill([
+            'description' => 'DJ setups and professional sound for celebrations.Concert-quality sound systems.',
+        ])->save();
 
         $this->getJson('/api/seo/resolve?type=gallery')
             ->assertOk()
             ->assertJsonPath('data.meta.canonical', 'https://frontend.test/gallery')
-            ->assertJsonPath('data.meta.title', 'Gallery | Balaji Royal Events');
+            ->assertJsonPath('data.meta.title', 'Wedding and Event Gallery in Jhunjhunu | Balaji Royal Events');
 
         $this->getJson('/api/seo/resolve?type=gallery-category&slug='.$category->slug)
             ->assertOk()
             ->assertJsonPath('data.meta.canonical', 'https://frontend.test/gallery/'.$category->slug)
-            ->assertJsonPath('data.meta.title', $category->name.' Gallery | Balaji Royal Events');
+            ->assertJsonPath('data.meta.title', $category->name.' Gallery in Jhunjhunu | Balaji Royal Events')
+            ->assertJsonPath('data.meta.description', 'DJ setups and professional sound for celebrations. Concert-quality sound systems.');
     }
 
     public function test_seo_resolve_blog_index_and_detail(): void
