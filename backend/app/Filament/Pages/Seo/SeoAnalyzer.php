@@ -44,13 +44,15 @@ class SeoAnalyzer extends Page
         $settings = Setting::singleton();
         $rows = [];
 
-        $homeKeyword = trim((string) ($settings->homepage_seo_keywords ?: $settings->meta_keywords));
-        $homeKeyword = $homeKeyword !== '' ? trim(explode(',', $homeKeyword)[0]) : 'wedding planning Jhunjhunu';
+        $homeTitle = (string) ($settings->homepage_seo_title ?: $settings->meta_title);
+        $homeKeyword = Str::contains(Str::lower($homeTitle), 'wedding planner')
+            ? 'Wedding Planner'
+            : 'Jhunjhunu';
         $home = $analyzer->analyze(
-            $settings->homepage_seo_title ?: $settings->meta_title,
+            $homeTitle,
             $settings->homepage_seo_description ?: $settings->meta_description,
             $homeKeyword,
-            $settings->company_description,
+            null,
             '',
         );
         $rows[] = [
@@ -60,12 +62,10 @@ class SeoAnalyzer extends Page
         ];
 
         Service::query()->active()->ordered()->get()->each(function (Service $service) use ($analyzer, &$rows): void {
-            $keyword = trim((string) $service->seo_keywords);
-            $keyword = $keyword !== '' ? trim(explode(',', $keyword)[0]) : (string) $service->name;
             $result = $analyzer->analyze(
                 $service->seo_title ?: $service->name,
                 $service->seo_description ?: $service->short_description,
-                $keyword,
+                (string) $service->name,
                 $service->full_description ?: $service->short_description,
                 $service->slug,
             );
@@ -77,14 +77,15 @@ class SeoAnalyzer extends Page
         });
 
         BlogPost::query()->published()->ordered()->get()->each(function (BlogPost $post) use ($analyzer, &$rows): void {
-            $keyword = trim((string) ($post->focus_keyword ?: $post->seo_keywords));
-            $keyword = $keyword !== '' ? trim(explode(',', $keyword)[0]) : '';
+            $keyword = trim((string) $post->focus_keyword);
             $result = $analyzer->analyze(
                 $post->seo_title ?: $post->title,
                 $post->seo_description ?: $post->excerpt,
                 $keyword,
                 $post->content,
                 $post->slug,
+                true,
+                true,
             );
             $rows[] = [
                 'label' => 'Blog: '.$post->title,

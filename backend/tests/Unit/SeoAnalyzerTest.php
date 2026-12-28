@@ -15,6 +15,8 @@ class SeoAnalyzerTest extends TestCase
             'wedding planning in Jhunjhunu',
             str_repeat('Wedding planning in Jhunjhunu needs careful décor, catering, and guest care. ', 40),
             'wedding-planning-in-jhunjhunu',
+            true,
+            true,
         );
 
         $this->assertGreaterThanOrEqual(80, $result['score']);
@@ -23,7 +25,7 @@ class SeoAnalyzerTest extends TestCase
 
     public function test_missing_fields_need_work(): void
     {
-        $result = (new SeoAnalyzer)->analyze('', '', '', '', '');
+        $result = (new SeoAnalyzer)->analyze('', '', '', '', '', true, true);
 
         $this->assertLessThan(50, $result['score']);
         $this->assertSame('needs_work', $result['status']);

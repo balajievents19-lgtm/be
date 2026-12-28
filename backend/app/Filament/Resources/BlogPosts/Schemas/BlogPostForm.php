@@ -166,6 +166,8 @@ class BlogPostForm
                                                     (string) $get('focus_keyword'),
                                                     (string) $get('content'),
                                                     (string) $get('slug'),
+                                                    true,
+                                                    true,
                                                 );
                                                 $issues = collect($result['checks'])->where('ok', false)->pluck('detail')->all();
 

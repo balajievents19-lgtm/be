@@ -20,6 +20,7 @@ final class SeoAnalyzer
         ?string $content = null,
         ?string $slug = null,
         bool $requireKeyword = true,
+        bool $requireLongContent = false,
     ): array {
         $title = trim((string) $title);
         $description = trim((string) $description);
@@ -30,8 +31,8 @@ final class SeoAnalyzer
         $checks = [];
         $checks[] = $this->check(
             'SEO title length',
-            $title !== '' && mb_strlen($title) >= 30 && mb_strlen($title) <= 60,
-            $title === '' ? 'Add an SEO title.' : mb_strlen($title).' characters. Aim for 30 to 60.'
+            $title !== '' && mb_strlen($title) >= 30 && mb_strlen($title) <= 70,
+            $title === '' ? 'Add an SEO title.' : mb_strlen($title).' characters. Aim for 30 to 70.'
         );
         $checks[] = $this->check(
             'Meta description length',
@@ -72,7 +73,7 @@ final class SeoAnalyzer
             );
         }
 
-        if ($plain !== '') {
+        if ($requireLongContent && $plain !== '') {
             $words = str_word_count($plain);
             $checks[] = $this->check(
                 'Content length',
