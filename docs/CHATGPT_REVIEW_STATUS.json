@@ -2,10 +2,12 @@
   "date": "2026-12-28",
   "site": "https://www.balajiroyalevents.com/",
   "chatgpt_read_claimed": false,
-  "production_commit": "1998588f7dff1fb1807fad8cade8a6d508f84a1e",
+  "production_commit": "81ec8055c62a987f9a90fe476fd26dfd0ac6e24f",
   "latest_application_commit": "1998588f7dff1fb1807fad8cade8a6d508f84a1e",
-  "latest_report_commit": "48a607428724c76faaf730a551b7cf3b0f1e0c06",
-  "production_deploy_this_cycle": false,
+  "latest_report_commit": "81ec8055c62a987f9a90fe476fd26dfd0ac6e24f",
+  "production_deploy_this_cycle": true,
+  "production_deploy_run": "https://github.com/balajievents19-lgtm/be/actions/runs/52234464911",
+  "production_deploy_kind": "docs_only_handoff",
   "fageriya_modified": false,
   "changed_files": [
     "docs/LIVE_COMPLETE_BUG_AUDIT.md",
@@ -27,7 +29,7 @@
     "Live Playwright desktop+mobile: 74 passed"
   ],
   "tests_failed": [],
-  "deployment_status": "not_performed_waiting_for_chatgpt_review",
+  "deployment_status": "docs_only_deploy_succeeded_live_health_checked",
   "production_verification": {
     "homepage": 200,
     "contact": 200,

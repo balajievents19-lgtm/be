@@ -1,31 +1,36 @@
 # Balaji Royal Events — Live deployment report
 
 **Date:** 28 December 2026  
-**This cycle deploy:** not performed  
-**Reason:** no new application code change; production deploy waits for ChatGPT review and approval  
-**Current GitHub `main` application baseline:** `1998588f7dff1fb1807fad8cade8a6d508f84a1e`  
-**Report commit:** `c67e40b4d920e5078156d895f29fdccc7ab1c136`  
-**Last successful production deploy:** https://github.com/balajievents19-lgtm/be/actions/runs/51796018761  
-**Last successful CI:** https://github.com/balajievents19-lgtm/be/actions/runs/51796018746
+**Application code change this cycle:** none  
+**Docs handoff commit deployed:** `81ec8055c62a987f9a90fe476fd26dfd0ac6e24f`  
+**Why a deploy ran:** pushing reports to `main` starts the existing `Deploy production` workflow  
+**CI:** https://github.com/balajievents19-lgtm/be/actions/runs/52234464853 — success  
+**Deploy:** https://github.com/balajievents19-lgtm/be/actions/runs/52234464911 — success  
+**Previous production commit:** `1998588f7dff1fb1807fad8cade8a6d508f84a1e`
 
-## What was not changed
+## What this deploy contained
 
-- Production application files
-- Production `.env`
-- Database records
-- Uploaded media
-- Admin accounts
-- Nginx, DNS, SSL
-- Fageriya
+Documentation only. No application source, migration, Nginx, DNS, SSL, `.env`, customer data, media, or admin-account change was included.
 
-## Live health after this verification cycle
+## Live health after deploy `52234464911`
 
-Public homepage, contact, packages, gallery, blog, `/up`, sitemap, and robots remained available. Guest enquiry validation still works. No production enquiry was created.
+| Check | Result |
+|---|---|
+| Homepage | 200; title and H1 unchanged |
+| Contact / packages | 200 |
+| `/up` | 200 |
+| `/api/home` | 200 |
+| sitemap / robots | 200 |
+| `/api/room-events` | 401 |
+| `/admin` | 302 to login |
+| Guest Send Enquiry | still visible |
+
+No production enquiry was created. Live VPS git SHA was not independently read because SSH from this workstation was denied. Deploy success is based on the GitHub Actions conclusion plus public health checks.
 
 ## Backup and rollback
 
-This cycle did not create a new production backup because no production write was made. Independent backup listing and restore remain blocked without VPS shell access. See `docs/LIVE_ROLLBACK_GUIDE.md`.
+`deploy/deploy.sh` is designed to write a fresh Balaji backup before migrate. This cycle could not list backup files without VPS shell access. Rollback SHA if needed: `1998588f7dff1fb1807fad8cade8a6d508f84a1e`. See `docs/LIVE_ROLLBACK_GUIDE.md`.
 
 ## Next deploy gate
 
-Do not deploy until ChatGPT review approves the next production change. Any later deploy must use `deploy/deploy.sh` through the existing GitHub `Deploy production` workflow, after backup and rollback checks.
+Do not start another application repair deploy until ChatGPT review approves the next production change.

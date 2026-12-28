@@ -2,7 +2,7 @@
 
 **Date:** 28 December 2026  
 **Application baseline:** `1998588f7dff1fb1807fad8cade8a6d508f84a1e`  
-**Production deploy this cycle:** not run
+**Production deploy this cycle:** docs-only `81ec8055` succeeded; post-deploy homepage/contact/packages/`/up`/sitemap/robots returned 200
 
 Unrun tests are not marked passed.
 
