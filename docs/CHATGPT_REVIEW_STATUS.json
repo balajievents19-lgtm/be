@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-28",
+  "site": "https://www.balajiroyalevents.com/",
+  "chatgpt_read_claimed": false,
+  "production_commit": "1998588f7dff1fb1807fad8cade8a6d508f84a1e",
+  "latest_application_commit": "1998588f7dff1fb1807fad8cade8a6d508f84a1e",
+  "latest_report_commit": null,
+  "production_deploy_this_cycle": false,
+  "fageriya_modified": false,
+  "changed_files": [
+    "docs/LIVE_COMPLETE_BUG_AUDIT.md",
+    "docs/LIVE_BUG_FIX_REGISTER.csv",
+    "docs/LIVE_TEST_RESULTS.md",
+    "docs/LIVE_DEPLOYMENT_REPORT.md",
+    "docs/LIVE_ROLLBACK_GUIDE.md",
+    "docs/CHATGPT_REVIEW_STATUS.md",
+    "docs/CHATGPT_REVIEW_STATUS.json"
+  ],
+  "bugs_discovered_new_critical_or_high": [],
+  "bugs_fixed_this_cycle": [],
+  "tests_passed": [
+    "Laravel php artisan test --compact: 373 passed",
+    "Frontend lint",
+    "Frontend typecheck",
+    "Frontend unit tests: 64 passed",
+    "Frontend production build",
+    "Live Playwright desktop+mobile: 74 passed"
+  ],
+  "tests_failed": [],
+  "deployment_status": "not_performed_waiting_for_chatgpt_review",
+  "production_verification": {
+    "homepage": 200,
+    "contact": 200,
+    "packages": 200,
+    "sitemap_urls_ok": 49,
+    "guest_enquiry_validation": "pass",
+    "invalid_contact_api": 422,
+    "ga4_id": "G-Z7BBNY3S93",
+    "live_playwright": "74 passed"
+  },
+  "remaining_issues": [
+    "REDIR-001",
+    "LIVE-GA-LEAD Google-side Key Event",
+    "GSC-001",
+    "CWV-001",
+    "BRE-ADM-001",
+    "BRE-INF-001",
+    "SSH-001",
+    "labelled live enquiry not created",
+    "owner content dependencies"
+  ],
+  "report_paths": [
+    "docs/LIVE_COMPLETE_BUG_AUDIT.md",
+    "docs/LIVE_BUG_FIX_REGISTER.csv",
+    "docs/LIVE_TEST_RESULTS.md",
+    "docs/LIVE_DEPLOYMENT_REPORT.md",
+    "docs/LIVE_ROLLBACK_GUIDE.md",
+    "docs/CHATGPT_REVIEW_STATUS.md",
+    "docs/CHATGPT_REVIEW_STATUS.json"
+  ],
+  "github_report_urls": [
+    "https://github.com/balajievents19-lgtm/be/blob/main/docs/LIVE_COMPLETE_BUG_AUDIT.md",
+    "https://github.com/balajievents19-lgtm/be/blob/main/docs/LIVE_BUG_FIX_REGISTER.csv",
+    "https://github.com/balajievents19-lgtm/be/blob/main/docs/LIVE_TEST_RESULTS.md",
+    "https://github.com/balajievents19-lgtm/be/blob/main/docs/LIVE_DEPLOYMENT_REPORT.md",
+    "https://github.com/balajievents19-lgtm/be/blob/main/docs/LIVE_ROLLBACK_GUIDE.md",
+    "https://github.com/balajievents19-lgtm/be/blob/main/docs/CHATGPT_REVIEW_STATUS.md",
+    "https://github.com/balajievents19-lgtm/be/blob/main/docs/CHATGPT_REVIEW_STATUS.json"
+  ],
+  "next_recommended_action": "ChatGPT should retrieve and read the committed reports, then return the next approved repair instructions. Do not deploy until that review is complete."
+}

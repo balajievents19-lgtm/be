@@ -1,0 +1,13 @@
+Issue ID,Severity,Affected page or API,Root cause,Fix applied,Test evidence,Deployment status,Remaining blocker
+REDIR-001,P2,http://balajiroyalevents.com/,HTTP apex redirects to HTTPS apex then to www,None this cycle; Nginx not edited,Live hop check 28 Dec 2026: 301 https apex then 301 www,NOT_DEPLOYED,Authorized Nginx one-hop change with backup; SSH denied this cycle
+LIVE-GA-LEAD,P1,Public enquiry forms / GA4,generate_lead previously missing or not confirmed as a Key Event,Already live from 706a71e5/f1b6ab23; preserved,Live Playwright mocked 201/422 desktop and mobile; live JS contains generate_lead,ALREADY_LIVE,Mark generate_lead as a GA4 Key Event and confirm DebugView
+LIVE-GA-CONV,P2,Phone and WhatsApp links,Needed conversion events without personal data,Already live; preserved,Live Playwright phone_click and whatsapp_click desktop and mobile,ALREADY_LIVE,Optional GA4 DebugView confirmation
+ENQ-001,P1,Homepage / contact / service / package enquiry,Guest enquiry previously gated,Already live; preserved,Guest forms visible; invalid API 422; live Playwright guest forms,ALREADY_LIVE,Owner-approved labelled live lead if CRM confirmation is required
+GSC-001,P2,Search Console,Public sitemap and verification meta live; console not opened,None,Sitemap 49 URLs; robots 200; verification meta present,NOT_APPLICABLE,Open Search Console coverage and queries
+CWV-001,P2,Core Web Vitals,Field CWV not available without Search Console,None,Not measured this cycle,NOT_APPLICABLE,Open Search Console Core Web Vitals
+BRE-ADM-001,P2,/admin and admin APIs,Live CRUD needs staff login,None, /admin 302 login; analytics and room-events 401,ALREADY_LIVE,Authorized admin session
+BRE-INF-001,P2,Backups,Backup bytes and restore need VPS shell,None,Last deploy workflow succeeded; this cycle could not list backup files,NOT_VERIFIED_THIS_CYCLE,Production shell for backup listing checksum and isolated restore
+BRE-CNT-001,P2,/about,Founder photograph not supplied,Text initials fallback retained,Live About shows Vikas Sharma with initials V,ALREADY_LIVE,Owner photograph
+BRE-GAL-001,P3,/gallery,Several categories have no genuine photos,Coming Soon retained; no stock/AI images added,Live gallery shows Coming Soon on empty categories,ALREADY_LIVE,Owner photographs
+BRE-SEO-PATH,P3,/api/seo/resolve,API resolves by type; path-only query falls back to website SEO,None; Nuxt uses type=,type=contact and type=packages return unique titles; live HTML titles unique,ALREADY_LIVE,None unless a path-only consumer is added
+SSH-001,P1,VPS inspection,Existing local SSH keys were rejected,None,ssh root/deploy BatchMode: Permission denied publickey password,NOT_APPLICABLE,Authorized production SSH access
