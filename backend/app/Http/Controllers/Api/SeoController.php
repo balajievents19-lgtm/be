@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\BlogPost;
+use App\Models\ExternalMedia;
 use App\Models\Faq;
 use App\Models\GalleryCategory;
 use App\Models\GalleryItem;
 use App\Models\Service;
+use App\Services\Media\ExternalMediaUrl;
 use App\Services\Seo\SeoService;
 use App\Support\ContentCache;
 use Illuminate\Http\JsonResponse;
@@ -85,7 +87,10 @@ class SeoController extends Controller
                     ),
                     'contact' => $this->seo->forContact(),
                     'events' => $this->seo->forEvents(),
-                    'media' => $this->seo->forMedia(),
+                    'media' => filled($slug)
+                        ? $this->seo->forMediaItem($this->embeddableMedia($slug))
+                        : $this->seo->forMedia(),
+                    'media-item' => $this->seo->forMediaItem($this->embeddableMedia($slug)),
                     'privacy' => $this->seo->forPrivacy(),
                     'terms' => $this->seo->forTerms(),
                     'static' => $this->seo->forStaticPage($path, $title, $description !== '' ? $description : null),
@@ -97,5 +102,17 @@ class SeoController extends Controller
         return response()->json([
             'data' => $payload,
         ]);
+    }
+
+    private function embeddableMedia(string $slug): ExternalMedia
+    {
+        $item = ExternalMedia::query()->active()->whereKey($slug)->firstOrFail();
+        $resolved = ExternalMediaUrl::resolve((string) $item->url, $item->provider);
+        abort_unless(
+            ($resolved['mode'] ?? null) === 'embed' && filled($resolved['embed_url'] ?? null),
+            404
+        );
+
+        return $item;
     }
 }

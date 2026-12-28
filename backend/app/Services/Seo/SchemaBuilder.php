@@ -3,10 +3,12 @@
 namespace App\Services\Seo;
 
 use App\Models\BlogPost;
+use App\Models\ExternalMedia;
 use App\Models\Faq;
 use App\Models\GalleryItem;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Services\Media\ExternalMediaUrl;
 use App\Support\Brand;
 use App\Support\Media\GalleryVideoEmbed;
 use App\Support\PublicNap;
@@ -340,6 +342,36 @@ class SchemaBuilder
             'thumbnailUrl' => $thumb,
             'contentUrl' => $contentUrl,
             'embedUrl' => $embed['embed_url'] ?? null,
+            'url' => $pageUrl,
+            'uploadDate' => $item->created_at?->toIso8601String(),
+            'dateModified' => $item->updated_at?->toIso8601String(),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function externalMediaVideo(ExternalMedia $item): ?array
+    {
+        $resolved = ExternalMediaUrl::resolve((string) $item->url, $item->provider);
+        $embedUrl = $resolved['embed_url'] ?? null;
+        if (($resolved['mode'] ?? null) !== 'embed' || ! filled($embedUrl)) {
+            return null;
+        }
+
+        $thumb = $item->thumbnail_url
+            ? $this->meta->absoluteMedia($item->thumbnail_url)
+            : null;
+        $pageUrl = $this->meta->absolute('/media/'.$item->id);
+        $description = Brand::rewrite($item->description) ?: Brand::rewrite($item->title);
+
+        return $this->filterNull([
+            '@context' => 'https://schema.org',
+            '@type' => 'VideoObject',
+            'name' => Brand::rewrite($item->title),
+            'description' => $description,
+            'thumbnailUrl' => $thumb,
+            'embedUrl' => $embedUrl,
             'url' => $pageUrl,
             'uploadDate' => $item->created_at?->toIso8601String(),
             'dateModified' => $item->updated_at?->toIso8601String(),

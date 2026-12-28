@@ -110,7 +110,11 @@ export const usePageSeo = async (options: UsePageSeoOptions) => {
     ogUrl: () => meta.value.open_graph?.url || meta.value.canonical || fallbackCanonical(fallbackPath),
     ogType: () => {
       const type = meta.value.open_graph?.type
-      return type === 'article' ? 'article' : 'website'
+      if (type === 'article' || type === 'video.other') {
+        return type
+      }
+
+      return 'website'
     },
     ogImage: () => {
       const image = meta.value.open_graph?.image || meta.value.image || undefined

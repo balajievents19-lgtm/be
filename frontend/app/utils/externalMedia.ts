@@ -18,6 +18,7 @@ export interface ExternalMediaItem {
   description: string | null
   sort_order?: number
   homepage_featured?: boolean
+  watch_path?: string | null
 }
 
 const ALLOWED_EMBED_HOSTS = new Set([

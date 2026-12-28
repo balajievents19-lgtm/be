@@ -50,6 +50,10 @@ Route::get('/faqs/{slug}', [FaqController::class, 'show'])->name('api.faqs.show'
 Route::get('/event-overviews', [EventOverviewController::class, 'index'])->name('api.event-overviews.index');
 Route::get('/event-types', [EventTypeController::class, 'index'])->name('api.event-types.index');
 Route::get('/external-media', [ExternalMediaController::class, 'index'])->name('api.external-media.index');
+Route::get('/external-media/{externalMedia}', [ExternalMediaController::class, 'show'])
+    ->whereNumber('externalMedia')
+    ->name('api.external-media.show');
+Route::get('/redirects', [\App\Http\Controllers\Api\RedirectController::class, 'index'])->name('api.redirects.index');
 Route::get('/testimonials', [TestimonialController::class, 'index'])->name('api.testimonials.index');
 Route::get('/google-reviews', [GoogleReviewsController::class, 'show'])->name('api.google-reviews.show');
 Route::get('/geo/reverse', [GeoController::class, 'reverse'])

@@ -35,6 +35,9 @@ class ExternalMediaResource extends JsonResource
             'description' => Brand::rewrite($this->description),
             'sort_order' => $this->sort_order,
             'homepage_featured' => (bool) $this->homepage_featured,
+            'watch_path' => ($resolved['mode'] === 'embed' && filled($resolved['embed_url']))
+                ? '/media/'.$this->id
+                : null,
         ];
     }
 }

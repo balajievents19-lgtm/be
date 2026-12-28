@@ -75,7 +75,16 @@ const cta = computed(() => {
         {{ item.provider.replace('_', ' ') }}
       </p>
       <h3 class="mt-1 mb-0 font-['Domine',Georgia,serif] text-base font-bold leading-6 text-[#333]">
-        {{ item.title }}
+        <NuxtLink
+          v-if="item.watch_path"
+          :to="item.watch_path"
+          class="text-[#333] no-underline hover:text-brand-500"
+        >
+          {{ item.title }}
+        </NuxtLink>
+        <template v-else>
+          {{ item.title }}
+        </template>
       </h3>
       <p
         v-if="item.description"

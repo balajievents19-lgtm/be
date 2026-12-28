@@ -9,6 +9,7 @@ const pages = [
   { path: '/blog', heading: /Blog|Latest|News/i },
   { path: '/faq', heading: /FAQ/i },
   { path: '/contact', heading: /Contact/i },
+  { path: '/media', heading: /Media|Videos/i },
   { path: '/careers', heading: /Career/i },
   { path: '/vendor', heading: /Vendor/i },
   { path: '/login', heading: /Login/i },
@@ -71,6 +72,12 @@ test('trailing slash redirects to the canonical path', async ({ request }) => {
   expect(response.headers().location || '').toMatch(/\/about\?utm=1$/)
 })
 
+test('legacy corporate events URL redirects to services', async ({ request }) => {
+  const response = await request.get('/services/corporate-events', { maxRedirects: 0 })
+  expect(response.status()).toBe(301)
+  expect(response.headers().location || '').toMatch(/\/services\/?$/)
+})
+
 test('room allocation API is not publicly readable', async ({ request }) => {
   const apiBase = process.env.PLAYWRIGHT_API_BASE || 'http://127.0.0.1:8000'
   const response = await request.get(`${apiBase}/api/room-events`)
@@ -88,7 +95,9 @@ test('sitemap and robots stay reachable', async ({ request }) => {
   expect(sitemap.ok()).toBeTruthy()
   const robots = await request.get('/robots.txt')
   expect(robots.ok()).toBeTruthy()
-  expect(await robots.text()).toMatch(/sitemap/i)
+  const robotsBody = await robots.text()
+  expect(robotsBody).toMatch(/sitemap/i)
+  expect(robotsBody).toMatch(/Disallow:\s*\/api/i)
 })
 
 test('packages page keeps enquiry workflow', async ({ page }) => {

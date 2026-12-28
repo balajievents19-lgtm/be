@@ -126,7 +126,7 @@ class ContentCache
             Cache::forget($key);
         }
 
-        foreach (['services', 'gallery', 'gallery-category', 'blog', 'faqs', 'seo-resolve'] as $module) {
+        foreach (['services', 'gallery', 'gallery-category', 'blog', 'faqs', 'external-media', 'seo-resolve'] as $module) {
             self::bumpShowEpoch($module);
         }
 
@@ -160,6 +160,7 @@ class ContentCache
                 self::GALLERY_CATEGORIES => 'gallery',
                 self::BLOG => 'blog',
                 self::FAQS => 'faqs',
+                self::EXTERNAL_MEDIA => 'external-media',
                 self::NAVIGATION_HEADER,
                 self::NAVIGATION_FOOTER => 'navigation',
                 default => null,

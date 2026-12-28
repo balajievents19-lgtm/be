@@ -38,7 +38,8 @@ class ExternalMediaApiTest extends TestCase
             ->assertJsonPath('data.0.mode', 'embed')
             ->assertJsonPath('data.0.embed_url', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
             ->assertJsonPath('data.0.url', null)
-            ->assertJsonPath('data.0.cta_label', null);
+            ->assertJsonPath('data.0.cta_label', null)
+            ->assertJsonPath('data.0.watch_path', '/media/'.ExternalMedia::query()->where('title', 'Wedding Film')->value('id'));
 
         $payload = json_encode($this->getJson('/api/external-media')->json('data.0'));
         $this->assertStringNotContainsString('youtube.com/watch', (string) $payload);
@@ -78,6 +79,47 @@ class ExternalMediaApiTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.provider', 'google_drive');
+    }
+
+    public function test_show_returns_published_watch_page_payload(): void
+    {
+        $item = ExternalMedia::query()->create([
+            'title' => 'Wedding Film',
+            'media_type' => 'video',
+            'provider' => 'youtube',
+            'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'description' => 'Wedding highlight film.',
+            'status' => true,
+            'sort_order' => 1,
+        ]);
+
+        $this->getJson('/api/external-media/'.$item->id)
+            ->assertOk()
+            ->assertJsonPath('data.title', 'Wedding Film')
+            ->assertJsonPath('data.watch_path', '/media/'.$item->id)
+            ->assertJsonPath('data.embed_url', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+
+        $hidden = ExternalMedia::query()->create([
+            'title' => 'Hidden',
+            'media_type' => 'video',
+            'provider' => 'youtube',
+            'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'status' => false,
+            'sort_order' => 2,
+        ]);
+
+        $this->getJson('/api/external-media/'.$hidden->id)->assertNotFound();
+
+        $instagram = ExternalMedia::query()->create([
+            'title' => 'IG Post',
+            'media_type' => 'social_post',
+            'provider' => 'instagram',
+            'url' => 'https://www.instagram.com/p/ABC123/',
+            'status' => true,
+            'sort_order' => 3,
+        ]);
+
+        $this->getJson('/api/external-media/'.$instagram->id)->assertNotFound();
     }
 
     public function test_rejects_javascript_urls_in_resolver(): void

@@ -160,6 +160,33 @@ class SeoApiTest extends TestCase
             ->assertJsonPath('data.meta.description', 'DJ setups and professional sound for celebrations. Concert-quality sound systems.');
     }
 
+    public function test_seo_resolve_media_watch_page_includes_video_schema(): void
+    {
+        $item = \App\Models\ExternalMedia::query()->create([
+            'title' => 'Wedding Highlight',
+            'media_type' => 'video',
+            'provider' => 'youtube',
+            'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'description' => 'Wedding highlight film from Jhunjhunu.',
+            'status' => true,
+            'sort_order' => 1,
+        ]);
+
+        $this->getJson('/api/seo/resolve?type=media-item&slug='.$item->id)
+            ->assertOk()
+            ->assertJsonPath('data.meta.canonical', 'https://frontend.test/media/'.$item->id)
+            ->assertJsonPath('data.meta.title', 'Wedding Highlight | Balaji Royal Events');
+
+        $schemaTypes = collect($this->getJson('/api/seo/resolve?type=media-item&slug='.$item->id)->json('data.schema'))
+            ->pluck('@type')
+            ->all();
+
+        $this->assertContains('VideoObject', $schemaTypes);
+
+        $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+        $this->assertStringContainsString('/media/'.$item->id, $xml);
+    }
+
     public function test_seo_resolve_blog_index_and_detail(): void
     {
         $this->createBlogPost(['seo_title' => 'Post SEO Title', 'seo_description' => 'Post SEO Description']);
@@ -239,6 +266,7 @@ class SeoApiTest extends TestCase
             ->assertSee('Disallow: /admin', false)
             ->assertSee('Disallow: /account', false)
             ->assertSee('Disallow: /login', false)
+            ->assertSee('Disallow: /api', false)
             ->assertSee('Sitemap:', false)
             ->assertSee('/sitemap.xml', false)
             ->getContent();

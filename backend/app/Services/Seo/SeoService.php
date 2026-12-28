@@ -4,11 +4,13 @@ namespace App\Services\Seo;
 
 use App\Http\Resources\Api\GalleryCategoryResource;
 use App\Models\BlogPost;
+use App\Models\ExternalMedia;
 use App\Models\Faq;
 use App\Models\GalleryCategory;
 use App\Models\GalleryItem;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Services\Media\ExternalMediaUrl;
 use App\Support\Brand;
 use App\Support\ContentCache;
 use App\Support\PublicCanonical;
@@ -427,6 +429,37 @@ class SeoService
     /**
      * @return array{meta: array<string, mixed>, schema: list<array<string, mixed>>}
      */
+    public function forMediaItem(ExternalMedia $item): array
+    {
+        $path = '/media/'.$item->id;
+        $title = Brand::rewrite($item->title) ?: 'Wedding Video';
+        $description = Brand::rewrite($item->description)
+            ?: ('Watch '.$title.' from '.$this->brand().' in Jhunjhunu, Rajasthan.');
+        $image = $item->thumbnail_url;
+
+        return [
+            'meta' => $this->meta()->build([
+                'title' => $title.' | '.$this->brand(),
+                'description' => $description,
+                'canonical' => $path,
+                'image' => $image,
+                'type' => 'video.other',
+            ]),
+            'schema' => array_values(array_filter([
+                ...$this->globalSchemas(),
+                $this->schema()->breadcrumb([
+                    ['name' => 'Home', 'url' => '/'],
+                    ['name' => 'Media', 'url' => '/media'],
+                    ['name' => $title, 'url' => $path],
+                ]),
+                $this->schema()->externalMediaVideo($item),
+            ])),
+        ];
+    }
+
+    /**
+     * @return array{meta: array<string, mixed>, schema: list<array<string, mixed>>}
+     */
     public function forPrivacy(): array
     {
         return $this->forStaticPage(
@@ -517,6 +550,8 @@ class SeoService
             'Disallow: /forgot-password/',
             'Disallow: /reset-password',
             'Disallow: /reset-password/',
+            'Disallow: /api',
+            'Disallow: /api/',
             '',
         ];
 
@@ -608,6 +643,24 @@ class SeoService
                     'changefreq' => 'monthly',
                     'priority' => '0.5',
                     'lastmod' => optional($faq->updated_at)->toAtomString() ?: now()->toAtomString(),
+                ];
+            });
+
+        ExternalMedia::query()
+            ->active()
+            ->ordered()
+            ->get()
+            ->each(function (ExternalMedia $item) use (&$urls): void {
+                $resolved = ExternalMediaUrl::resolve((string) $item->url, $item->provider);
+                if (($resolved['mode'] ?? null) !== 'embed' || blank($resolved['embed_url'] ?? null)) {
+                    return;
+                }
+
+                $urls[] = [
+                    'loc' => $this->meta()->absolute('/media/'.$item->id),
+                    'changefreq' => 'monthly',
+                    'priority' => '0.5',
+                    'lastmod' => optional($item->updated_at)->toAtomString() ?: now()->toAtomString(),
                 ];
             });
 
