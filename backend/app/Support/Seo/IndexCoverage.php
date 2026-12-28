@@ -37,13 +37,13 @@ final class IndexCoverage
             $this->row(
                 'https://www.balajiroyalevents.com/invite',
                 'Google chose a different canonical',
-                'Google crawled this page on 28 December and chose the non-www URL. The non-www URL already redirects to www. Request indexing of the www URL in Search Console.',
+                'Google crawled this page on 28 December and chose the non-www URL. The non-www URL already redirects to www. Request indexing of the www URL in Search Console. On 28 December the daily indexing quota was already used, so request it again the next day.',
                 'inspect'
             ),
             $this->row(
                 'https://www.balajiroyalevents.com/blog/priya-ashishs-beautiful-mehndi-ceremony-in-rajasthan',
-                'Old alternate canonical, last crawled 12 October 2026',
-                'The page now uses its own canonical URL. Open Search Console, paste this URL into URL Inspection, and request indexing if the old reading is still shown.',
+                'Google index still shows the 12 October crawl and the old alternate canonical',
+                'The live page now uses its own www canonical, and the 28 December live test says the page can be indexed. Request indexing in Search Console. On 28 December the daily indexing quota was already used, so request it again the next day.',
                 'inspect'
             ),
             $this->row(
