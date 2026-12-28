@@ -2,7 +2,7 @@
     <p class="mb-4 text-sm text-gray-500">
         Write a blog post once. After it is published, share the same website URL on WhatsApp, Facebook, LinkedIn, and X.
         Search engines also pick up new posts from the sitemap and RSS feed.
-        Automatic posting into Facebook, Instagram, or Google needs those accounts connected; this page does not store those passwords.
+        Facebook, Instagram, and Google Business are signed in on the official websites, but automatic posting from this admin is not connected yet. That needs a Meta app and a Google Business API login. This page does not store those passwords.
     </p>
 
     <div class="mb-6 flex flex-wrap gap-3">
