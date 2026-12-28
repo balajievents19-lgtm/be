@@ -26,6 +26,9 @@ await seo
       />
 
       <FaqList :items="faqs ?? []" />
+      <UContainer class="mx-auto max-w-[1170px] pb-12">
+        <SharedLeadCta />
+      </UContainer>
     </main>
 
     <HomeFooter :settings="settings" />

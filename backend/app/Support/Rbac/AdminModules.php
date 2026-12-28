@@ -100,6 +100,7 @@ final class AdminModules
      */
     public const OPERATIONS = [
         'room_allocation',
+        'staff',
     ];
 
     /**

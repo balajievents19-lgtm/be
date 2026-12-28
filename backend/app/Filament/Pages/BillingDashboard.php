@@ -6,9 +6,18 @@ use App\Enums\InvoiceDocumentStatus;
 use App\Enums\InvoicePaymentStatus;
 use App\Enums\PaymentMethod;
 use App\Filament\Clusters\BillingCluster;
+use App\Filament\Resources\EstimateCatalogueItems\EstimateCatalogueItemResource;
+use App\Filament\Resources\Estimates\EstimateResource;
+use App\Filament\Resources\InvoiceReceipts\InvoiceReceiptResource;
+use App\Filament\Resources\Invoices\InvoiceResource;
+use App\Filament\Resources\PayableBills\PayableBillResource;
+use App\Filament\Resources\PayablePayments\PayablePaymentResource;
+use App\Filament\Resources\Vendors\VendorResource;
 use App\Models\Invoice;
+use App\Models\PayableBill;
 use App\Support\Estimates\EstimateMoney;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,6 +30,8 @@ class BillingDashboard extends Page
     protected static ?string $navigationLabel = 'Dashboard';
 
     protected static ?int $navigationSort = 0;
+
+    protected static ?string $title = 'Accounts Dashboard';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
@@ -47,6 +58,42 @@ class BillingDashboard extends Page
         $user = Auth::user();
 
         return $user !== null && $user->can('billing.view');
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('newEstimate')
+                ->label('New Estimate')
+                ->url(EstimateResource::getUrl('create'))
+                ->visible(fn (): bool => Auth::user()?->can('estimates.create') ?? false),
+            Action::make('generateBill')
+                ->label('Generate Bill')
+                ->url(InvoiceResource::getUrl('create'))
+                ->visible(fn (): bool => Auth::user()?->can('billing.create') ?? false),
+            Action::make('payableBill')
+                ->label('Add Payable Bill')
+                ->url(PayableBillResource::getUrl('create'))
+                ->visible(fn (): bool => Auth::user()?->can('billing.create') ?? false),
+        ];
+    }
+
+    /**
+     * @return list<array{label: string, url: string}>
+     */
+    public function getShortcuts(): array
+    {
+        return [
+            ['label' => 'Estimates', 'url' => EstimateResource::getUrl()],
+            ['label' => 'Item Catalogue', 'url' => EstimateCatalogueItemResource::getUrl()],
+            ['label' => 'All Bills', 'url' => InvoiceResource::getUrl()],
+            ['label' => 'Vendors', 'url' => VendorResource::getUrl()],
+            ['label' => 'Bills Payable', 'url' => PayableBillResource::getUrl()],
+            ['label' => 'Receipts (प्राप्ति)', 'url' => InvoiceReceiptResource::getUrl()],
+            ['label' => 'Payments (भुगतान)', 'url' => PayablePaymentResource::getUrl()],
+            ['label' => 'Customer Ledger', 'url' => CustomerLedger::getUrl()],
+            ['label' => 'Balance Sheet', 'url' => BalanceSheet::getUrl()],
+        ];
     }
 
     /**
@@ -85,7 +132,18 @@ class BillingDashboard extends Page
             'Unpaid Bills' => (string) $unpaid,
             'Partially Paid Bills' => (string) $partial,
             'Fully Paid Bills' => (string) $paid,
+            'Vendor Payable Balance' => $this->payableBalance(),
         ];
+    }
+
+    private function payableBalance(): string
+    {
+        $total = '0.00';
+        foreach (PayableBill::query()->get() as $bill) {
+            $total = EstimateMoney::add($total, (string) $bill->balance);
+        }
+
+        return $total;
     }
 
     /**

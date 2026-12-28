@@ -24,6 +24,15 @@ const logoSrc = computed(
   () => settings.value?.brand?.logo || home?.value?.settings?.brand?.logo || '/images/logo.png'
 )
 const brandName = computed(() => settings.value?.company?.name?.trim() || 'Balaji Royal Events')
+const phone = computed(() => settings.value?.contact?.phone || home?.value?.settings?.contact?.phone || '')
+const phoneHref = computed(() => phone.value ? `tel:${phone.value.replace(/[^\d+]/g, '')}` : '')
+const whatsapp = computed(() => settings.value?.contact?.whatsapp || home?.value?.settings?.contact?.whatsapp || '')
+const whatsappHref = computed(() => {
+  const digits = whatsapp.value.replace(/\D/g, '')
+  return digits ? `https://wa.me/${digits}` : ''
+})
+const headerCtaLabel = computed(() => settings.value?.header?.cta_label?.trim() || home?.value?.settings?.header?.cta_label?.trim() || 'Book Consultation')
+const headerCtaUrl = computed(() => settings.value?.header?.cta_url?.trim() || home?.value?.settings?.header?.cta_url?.trim() || '')
 
 const isActive = (item: NavLink) => {
   if (!item.to || item.external) {
@@ -100,7 +109,7 @@ const uiReady = useSwiperAfterHydrate()
               height="56"
               loading="lazy"
               decoding="async"
-              class="h-14 w-auto"
+              class="h-16 w-auto"
             >
           </NuxtLink>
 
@@ -211,6 +220,35 @@ const uiReady = useSwiperAfterHydrate()
               {{ item.label }}
             </NuxtLink>
           </template>
+
+          <div class="mt-6 grid gap-2 border-t border-[#f0f0f0] pt-4">
+            <a
+              v-if="phoneHref"
+              :href="phoneHref"
+              class="flex h-11 items-center justify-center bg-navy-500 text-sm font-semibold tracking-wide text-white uppercase"
+              @click="close"
+            >
+              Call {{ phone }}
+            </a>
+            <a
+              v-if="whatsappHref"
+              :href="whatsappHref"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex h-11 items-center justify-center bg-[#25D366] text-sm font-semibold tracking-wide text-white uppercase"
+              @click="close"
+            >
+              WhatsApp
+            </a>
+            <a
+              v-if="headerCtaUrl"
+              :href="headerCtaUrl"
+              class="flex h-11 items-center justify-center bg-brand-500 text-sm font-semibold tracking-wide text-white uppercase"
+              @click="close"
+            >
+              {{ headerCtaLabel }}
+            </a>
+          </div>
 
           <div class="mt-6 border-t border-[#f0f0f0] pt-4">
             <p class="mb-3 text-xs font-semibold tracking-wide text-[#888] uppercase">

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Estimates;
 
+use App\Filament\Clusters\BillingCluster;
 use App\Filament\Resources\Estimates\Pages\CreateEstimate;
 use App\Filament\Resources\Estimates\Pages\EditEstimate;
 use App\Filament\Resources\Estimates\Pages\ListEstimates;
@@ -28,9 +29,11 @@ class EstimateResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Estimates';
 
-    protected static string|UnitEnum|null $navigationGroup = 'CRM';
+    protected static ?string $cluster = BillingCluster::class;
 
-    protected static ?int $navigationSort = 2;
+    protected static string|UnitEnum|null $navigationGroup = null;
+
+    protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 

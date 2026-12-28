@@ -47,7 +47,7 @@ class ViewInvoice extends ViewRecord
                 ->openUrlInNewTab(),
             Action::make('sourceEstimate')
                 ->label('Source Estimate')
-                ->url(EstimateResource::getUrl('edit', ['record' => $record->source_estimate_id]))
+                ->url(fn (): string => EstimateResource::getUrl('edit', ['record' => $record->source_estimate_id]))
                 ->visible(fn (): bool => $record->source_estimate_id !== null),
             Action::make('addPayment')
                 ->label('Add New Payment')

@@ -32,12 +32,30 @@ await seo
           <p class="mt-4 text-sm leading-6 text-[#666]">
             Send your partnership enquiry through the contact form. Our team will respond personally.
           </p>
-          <NuxtLink
-            to="/contact"
-            class="mt-8 inline-block rounded-[3px] border border-solid border-brand-500 bg-brand-500 px-5 py-3 text-white no-underline hover:bg-brand-600"
-          >
-            Contact Us
-          </NuxtLink>
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <NuxtLink
+              to="/contact"
+              class="inline-block rounded-[3px] border border-solid border-brand-500 bg-brand-500 px-5 py-3 text-white no-underline hover:bg-brand-600"
+            >
+              Contact Us
+            </NuxtLink>
+            <a
+              v-if="settings?.contact?.phone"
+              :href="`tel:${settings.contact.phone.replace(/[^\d+]/g, '')}`"
+              class="inline-block rounded-[3px] border border-solid border-navy-500 px-5 py-3 text-navy-500 no-underline hover:bg-navy-500 hover:text-white"
+            >
+              Call {{ settings.contact.phone }}
+            </a>
+            <a
+              v-if="settings?.contact?.whatsapp"
+              :href="`https://wa.me/${settings.contact.whatsapp.replace(/\D/g, '')}`"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-block rounded-[3px] bg-[#25D366] px-5 py-3 text-white no-underline hover:bg-[#1ebe5d]"
+            >
+              WhatsApp
+            </a>
+          </div>
         </UContainer>
       </section>
     </main>

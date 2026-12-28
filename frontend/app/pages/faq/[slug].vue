@@ -65,6 +65,7 @@ if (!faq.value && !pending.value && !failed.value) {
               :html="faq.answer"
               class="mt-5 text-sm leading-6 text-[#666666] [&_a]:text-brand-500 [&_p]:m-0 [&_p+p]:mt-2"
             />
+            <SharedLeadCta />
             <div class="mt-8">
               <NuxtLink
                 to="/faq"

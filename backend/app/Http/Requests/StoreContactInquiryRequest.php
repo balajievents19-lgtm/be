@@ -18,24 +18,15 @@ class StoreContactInquiryRequest extends FormRequest
         return true;
     }
 
-    public function requiresAuthenticatedCustomer(): bool
-    {
-        return $this->user('customer') !== null;
-    }
-
     /**
      * @return array<string, mixed>
      */
     public function rules(): array
     {
-        $customerInquiry = $this->requiresAuthenticatedCustomer();
-
         return [
             'name' => ['required', 'string', 'max:255'],
             'mobile' => ['required', 'string', 'size:10', 'regex:/^[0-9]{10}$/'],
-            'email' => ($customerInquiry || $this->input('source') !== 'slider')
-                ? ['required', 'email', 'max:255']
-                : ['nullable', 'email', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255'],
             'company' => ['nullable', 'string', 'max:255'],
             'subject' => ['nullable', 'string', 'max:255'],
             'message' => ['required', 'string', 'max:5000'],

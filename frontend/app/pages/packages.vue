@@ -139,12 +139,23 @@ const orderedPackages = computed(() => {
                       {{ feature }}
                     </li>
                   </ul>
-                  <NuxtLink
-                    :to="{ path: '/contact', query: { package: pkg.name } }"
-                    class="mt-5 inline-block rounded-[3px] border border-solid border-brand-500 bg-brand-500 px-4 py-2 text-sm text-white no-underline transition-colors hover:border-brand-600 hover:bg-brand-600"
-                  >
-                    Enquire Now
-                  </NuxtLink>
+                  <div class="mt-5 flex flex-wrap gap-2">
+                    <NuxtLink
+                      :to="{ path: '/contact', query: { package: pkg.name } }"
+                      class="inline-block rounded-[3px] border border-solid border-brand-500 bg-brand-500 px-4 py-2 text-sm text-white no-underline transition-colors hover:border-brand-600 hover:bg-brand-600"
+                    >
+                      Enquire Now
+                    </NuxtLink>
+                    <a
+                      v-if="settings?.contact?.whatsapp"
+                      :href="`https://wa.me/${settings.contact.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello Balaji Royal Events, I would like to enquire about ${pkg.name}.`)}`"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-block rounded-[3px] bg-[#25D366] px-4 py-2 text-sm text-white no-underline hover:bg-[#1ebe5d]"
+                    >
+                      WhatsApp
+                    </a>
+                  </div>
                 </div>
               </div>
             </article>

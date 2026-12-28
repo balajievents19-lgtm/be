@@ -11,6 +11,17 @@ const props = defineProps<{
 const { submitContact } = usePublicForms()
 const route = useRoute()
 const { customer, loaded } = useCustomerAuth()
+const { data: settings } = useSettings()
+const settingsPhoneHref = computed(() => {
+  const phone = settings.value?.contact?.phone || ''
+  return phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : ''
+})
+const settingsWhatsappHref = computed(() => {
+  const digits = (settings.value?.contact?.whatsapp || '').replace(/\D/g, '')
+  return digits
+    ? `https://wa.me/${digits}?text=${encodeURIComponent(`Hello Balaji Royal Events, I would like to enquire about ${props.serviceTitle}.`)}`
+    : ''
+})
 
 const form = reactive({
   name: '',
@@ -81,8 +92,8 @@ const onSubmit = async (event: Event) => {
     apiError.value = 'Name is required so we can contact you.'
     return
   }
-  if (!enquiryEmail) {
-    apiError.value = 'Email is required so we can contact you.'
+  if (enquiryEmail && !enquiryEmail.includes('@')) {
+    apiError.value = 'Enter a valid email address, or leave email blank.'
     return
   }
   if (!isExactTenDigitMobile(enquiryPhone)) {
@@ -188,8 +199,7 @@ const onSubmit = async (event: Event) => {
           id="inquiry-email"
           v-model="form.email"
           type="email"
-          placeholder="Email"
-          required
+          placeholder="Email (optional)"
           :readonly="identityLocked"
           class="box-border h-[38px] w-full rounded-[3px] border border-solid border-[#cccccc] px-2.5 py-[5px] text-[13px] leading-[26px] text-[#333] outline-none read-only:bg-[#fafafa] read-only:italic"
         >
@@ -261,5 +271,23 @@ const onSubmit = async (event: Event) => {
         Inquiry recorded.
       </p>
     </form>
+    <div class="mt-4 flex flex-wrap gap-2 px-5">
+      <a
+        v-if="settingsPhoneHref"
+        :href="settingsPhoneHref"
+        class="inline-flex h-9 items-center rounded-[3px] bg-navy-500 px-3 text-xs text-white no-underline"
+      >
+        Call
+      </a>
+      <a
+        v-if="settingsWhatsappHref"
+        :href="settingsWhatsappHref"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex h-9 items-center rounded-[3px] bg-[#25D366] px-3 text-xs text-white no-underline"
+      >
+        WhatsApp
+      </a>
+    </div>
   </div>
 </template>

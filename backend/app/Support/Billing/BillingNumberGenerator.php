@@ -20,6 +20,11 @@ final class BillingNumberGenerator
         return $this->next('receipt', $year, 'BRE-RCP-%d-%05d');
     }
 
+    public function nextPayable(?int $year = null): string
+    {
+        return $this->next('payable', $year, 'BRE-PAYB-%d-%04d');
+    }
+
     private function next(string $kind, ?int $year, string $format): string
     {
         $year ??= AnalyticsClock::year();

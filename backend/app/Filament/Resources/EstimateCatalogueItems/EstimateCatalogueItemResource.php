@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\EstimateCatalogueItems;
 
+use App\Filament\Clusters\BillingCluster;
 use App\Filament\Resources\EstimateCatalogueItems\Pages\CreateEstimateCatalogueItem;
 use App\Filament\Resources\EstimateCatalogueItems\Pages\EditEstimateCatalogueItem;
 use App\Filament\Resources\EstimateCatalogueItems\Pages\ListEstimateCatalogueItems;
@@ -27,9 +28,11 @@ class EstimateCatalogueItemResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Item Catalogue';
 
-    protected static string|UnitEnum|null $navigationGroup = 'CRM';
+    protected static ?string $cluster = BillingCluster::class;
 
-    protected static ?int $navigationSort = 3;
+    protected static string|UnitEnum|null $navigationGroup = null;
+
+    protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 

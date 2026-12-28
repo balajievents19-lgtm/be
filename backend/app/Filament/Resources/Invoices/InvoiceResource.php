@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Invoices;
 
 use App\Enums\InvoicePaymentStatus;
 use App\Filament\Clusters\BillingCluster;
+use App\Filament\Resources\Invoices\Pages\CreateInvoice;
 use App\Filament\Resources\Invoices\Pages\ListInvoices;
 use App\Filament\Resources\Invoices\Pages\ListPaidInvoices;
 use App\Filament\Resources\Invoices\Pages\ListPartiallyPaidInvoices;
@@ -11,11 +12,17 @@ use App\Filament\Resources\Invoices\Pages\ListUnpaidInvoices;
 use App\Filament\Resources\Invoices\Pages\ViewInvoice;
 use App\Models\Invoice;
 use BackedEnum;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Auth;
 
 class InvoiceResource extends Resource
 {
@@ -29,18 +36,51 @@ class InvoiceResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Bills';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 3;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
     protected static ?string $recordTitleAttribute = 'number';
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextInput::make('customer_name')->required()->maxLength(255),
+            TextInput::make('customer_mobile')->required()->maxLength(30),
+            TextInput::make('customer_address')->maxLength(255),
+            DatePicker::make('invoice_date')->required()->default(now('Asia/Kolkata')->toDateString()),
+            TextInput::make('event_name')->maxLength(255),
+            TextInput::make('event_dates')->maxLength(255),
+            TextInput::make('venue')->maxLength(255),
+            TextInput::make('city')->maxLength(255),
+            Repeater::make('lines')
+                ->label('Bill items')
+                ->minItems(1)
+                ->defaultItems(1)
+                ->schema([
+                    TextInput::make('name')->required()->maxLength(255),
+                    TextInput::make('qty')->numeric()->required()->default(1)->minValue(0.01),
+                    TextInput::make('rate')->numeric()->required()->minValue(0)->prefix('INR'),
+                    TextInput::make('description')->maxLength(255),
+                ])
+                ->columns(4)
+                ->columnSpanFull()
+                ->addActionLabel('Add item'),
+            TextInput::make('discount_amount')->numeric()->minValue(0)->prefix('INR')->default(0),
+            TextInput::make('additional_charges')->numeric()->minValue(0)->prefix('INR')->default(0),
+            TextInput::make('tax_rate')->label('Tax %')->numeric()->minValue(0)->suffix('%')->default(0),
+            TextInput::make('tax_label')->maxLength(50),
+            Textarea::make('payment_terms')->columnSpanFull(),
+            Textarea::make('notes')->columnSpanFull(),
+        ]);
+    }
 
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
                 TextColumn::make('number')->searchable()->sortable(),
-                TextColumn::make('source_estimate_number')->label('Estimate')->searchable(),
+                TextColumn::make('source_estimate_number')->label('Estimate')->searchable()->placeholder('Direct bill'),
                 TextColumn::make('customer_name')->searchable()->sortable(),
                 TextColumn::make('customer_mobile')->searchable()->toggleable(),
                 TextColumn::make('event_name')->searchable()->placeholder('—'),
@@ -69,6 +109,7 @@ class InvoiceResource extends Resource
     {
         return [
             'index' => ListInvoices::route('/'),
+            'create' => CreateInvoice::route('/create'),
             'unpaid' => ListUnpaidInvoices::route('/unpaid'),
             'partial' => ListPartiallyPaidInvoices::route('/partial'),
             'paid' => ListPaidInvoices::route('/paid'),
@@ -78,6 +119,6 @@ class InvoiceResource extends Resource
 
     public static function canCreate(): bool
     {
-        return false;
+        return Auth::user()?->can('billing.create') ?? false;
     }
 }

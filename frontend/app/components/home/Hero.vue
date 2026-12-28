@@ -21,6 +21,12 @@ const props = withDefaults(defineProps<{
 
 const { data: settings } = useSettings()
 const heroSearchEnabled = computed(() => settings.value?.hero_search?.enabled !== false)
+const heroPhone = computed(() => settings.value?.contact?.phone || '')
+const heroPhoneHref = computed(() => heroPhone.value ? `tel:${heroPhone.value.replace(/[^\d+]/g, '')}` : '')
+const heroWhatsappHref = computed(() => {
+  const digits = (settings.value?.contact?.whatsapp || '').replace(/\D/g, '')
+  return digits ? `https://wa.me/${digits}` : ''
+})
 
 const heroSrcWithWidth = (slide: HeroSlide, width: 800 | 1280): string => {
   const url = slide.mobile_image || slide.desktop_image
@@ -314,6 +320,27 @@ onUnmounted(() => {
         <HeroSearch
           v-if="heroSearchEnabled"
         />
+        <div
+          v-if="heroPhoneHref || heroWhatsappHref"
+          class="mt-4 flex flex-wrap items-center justify-center gap-3"
+        >
+          <a
+            v-if="heroPhoneHref"
+            :href="heroPhoneHref"
+            class="inline-flex h-10 items-center rounded-sm border border-white/70 px-4 text-sm text-white transition-colors hover:bg-white hover:text-navy-500"
+          >
+            Call {{ heroPhone }}
+          </a>
+          <a
+            v-if="heroWhatsappHref"
+            :href="heroWhatsappHref"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex h-10 items-center rounded-sm bg-[#25D366] px-4 text-sm text-white transition-colors hover:bg-[#1ebe5d]"
+          >
+            WhatsApp
+          </a>
+        </div>
       </UContainer>
     </div>
   </section>

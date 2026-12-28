@@ -17,7 +17,7 @@
             <p>{{ $invoice->customer_name }} · {{ $invoice->customer_mobile }}</p>
             <p>{{ $invoice->event_name ?: '—' }} · {{ $invoice->event_dates ?: '—' }}</p>
             <p>{{ $invoice->venue ?: '—' }}, {{ $invoice->city ?: '—' }}</p>
-            <p>Source estimate: {{ $invoice->source_estimate_number }}</p>
+            <p>Source estimate: {{ $invoice->source_estimate_number ?: 'Direct bill' }}</p>
             <p>Status: {{ $invoice->payment_status?->label() }} · {{ $invoice->document_status?->label() }}</p>
         </div>
         <div>

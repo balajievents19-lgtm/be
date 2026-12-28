@@ -53,7 +53,8 @@ class AdminPanelProvider extends PanelProvider
             ->navigationGroups([
                 NavigationGroup::make('Website')->collapsed(false),
                 NavigationGroup::make('CRM')->collapsed(false),
-                NavigationGroup::make('Billing & Payments')->collapsed(false),
+                NavigationGroup::make('Accounts')->collapsed(false),
+                NavigationGroup::make('Staff')->collapsed(false),
                 NavigationGroup::make('Users')->collapsed(false),
                 NavigationGroup::make('Analytics')
                     ->icon(Heroicon::OutlinedChartBar)

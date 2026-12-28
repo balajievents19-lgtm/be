@@ -340,7 +340,7 @@ class SeoApiTest extends TestCase
         $names = collect($schema['areaServed'] ?? [])->pluck('name')->all();
         $this->assertContains('Jhunjhunu', $names);
         $this->assertContains('Mandawa', $names);
-        $this->assertNotContains('Khetri', $names);
+        $this->assertContains('Khetri', $names);
     }
 
     public function test_site_url_config_preferred_over_app_url_for_canonical_og_and_sitemap(): void

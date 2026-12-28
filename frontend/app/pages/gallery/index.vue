@@ -24,6 +24,12 @@ await seo
       />
 
       <GalleryCategories />
+      <UContainer class="mx-auto max-w-[1170px] pb-12">
+        <SharedLeadCta
+          heading="Like this wedding work?"
+          whatsapp-message="Hello Balaji Royal Events, I saw your gallery and would like to enquire about wedding décor and planning."
+        />
+      </UContainer>
     </main>
 
     <HomeFooter :settings="settings" />

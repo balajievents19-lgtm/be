@@ -90,7 +90,7 @@ const validate = () => {
   errors.name = form.name.trim() ? '' : 'Name cannot be blank.'
   errors.mobile = isExactTenDigitMobile(form.mobile.trim()) ? '' : 'Enter exactly 10 digits with no +91, spaces, or punctuation.'
   errors.email = !form.email.trim()
-    ? 'Email address is required.'
+    ? ''
     : (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) ? '' : 'Enter a valid email address.')
   errors.subject = form.subject.trim() ? '' : 'Subject cannot be blank.'
   errors.message = form.message.trim() ? '' : 'Message cannot be blank.'
@@ -120,7 +120,7 @@ const onSubmit = async (event: Event) => {
     const response = await submitContact({
       name: customer.value?.name || form.name.trim(),
       mobile: customer.value?.phone || form.mobile.trim(),
-      email: customer.value?.email || form.email.trim(),
+      email: customer.value?.email || form.email.trim() || null,
       subject: form.subject.trim(),
       message: form.message.trim(),
       service_interested: enquiryContext.value?.interested ?? null,
@@ -257,7 +257,7 @@ const onSubmit = async (event: Event) => {
               class="mb-1.5 block font-normal text-[#666]"
               for="contact-email"
             >
-              Your Email <sup class="top-[-0.1em] text-base text-[#ff0000]">*</sup>
+              Your Email
             </label>
             <input
               id="contact-email"

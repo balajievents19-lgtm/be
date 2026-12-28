@@ -111,6 +111,10 @@ if (!post.value && !pending.value && !failed.value) {
               {{ post.excerpt }}
             </p>
 
+            <SharedLeadCta
+              heading="Planning a wedding like this?"
+              whatsapp-message="Hello Balaji Royal Events, I read your wedding article and would like to enquire."
+            />
             <div class="mt-10">
               <NuxtLink
                 to="/blog"

@@ -59,6 +59,17 @@ class ContactApiTest extends TestCase
         ]);
     }
 
+    public function test_guest_contact_page_lead_can_omit_email(): void
+    {
+        $this->postJson('/api/contact', $this->validPayload([
+            'email' => null,
+            'subject' => 'Wedding enquiry',
+            'source' => 'contact_page',
+        ]))->assertCreated()
+            ->assertJsonPath('data.customer_id', null)
+            ->assertJsonPath('data.email', null);
+    }
+
     public function test_guest_slider_lead_can_omit_email(): void
     {
         $eventType = EventType::query()->create([

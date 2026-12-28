@@ -96,6 +96,9 @@ const teamMembers = computed(() => home.value?.team_members ?? [])
       </section>
 
       <AboutContactSection :boxes="contactBoxes" />
+      <UContainer class="mx-auto max-w-[1170px] pb-12">
+        <SharedLeadCta />
+      </UContainer>
     </main>
 
     <HomeFooter :settings="settings" />

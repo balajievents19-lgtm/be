@@ -22,6 +22,13 @@ const socialIconMap: Record<string, string> = {
 const newsletterEnabled = computed(() => props.settings?.footer?.newsletter_enabled !== false)
 const socialEnabled = computed(() => props.settings?.footer?.social_enabled !== false)
 const footerEnabled = computed(() => props.settings?.footer?.enabled !== false)
+const brandName = computed(() => props.settings?.company?.name?.trim() || 'Balaji Royal Events')
+const footerLogoSrc = computed(() =>
+  props.settings?.brand?.footer_logo
+  || props.settings?.brand?.dark_logo
+  || props.settings?.brand?.logo
+  || '/images/logo.png'
+)
 
 const newsletter = reactive({
   firstName: '',
@@ -42,9 +49,12 @@ const contact = computed(() => {
     email: c?.email || '',
     phoneDisplay: c?.phone || '',
     phoneHref: c?.phone ? `tel:${c.phone.replace(/[^\d+]/g, '')}` : '',
+    whatsapp: c?.whatsapp || '',
+    whatsappHref: c?.whatsapp ? `https://wa.me/${c.whatsapp.replace(/\D/g, '')}` : '',
     address: c?.address || ''
   }
 })
+const footerAbout = computed(() => props.settings?.footer?.about?.trim() || '')
 
 const socialLinks = computed(() => {
   if (!socialEnabled.value) {
@@ -156,6 +166,30 @@ const onNewsletterSubmit = async (event: Event) => {
   >
     <div class="footer-top pt-9 pb-[34px] max-[767px]:pb-2.5">
       <UContainer class="mx-auto max-w-[1170px]">
+        <div class="mb-7 flex justify-center lg:justify-start">
+          <NuxtLink
+            to="/"
+            :aria-label="`${brandName} home`"
+            class="inline-flex"
+          >
+            <img
+              :src="footerLogoSrc"
+              :alt="brandName"
+              width="96"
+              height="96"
+              loading="lazy"
+              decoding="async"
+              class="h-[88px] w-auto object-contain"
+            >
+          </NuxtLink>
+        </div>
+        <p
+          v-if="footerAbout"
+          class="mb-7 max-w-[520px] text-[13px] leading-6 text-[#85889b]"
+        >
+          {{ footerAbout }}
+        </p>
+
         <div class="-mx-[15px] flex flex-wrap">
           <div class="mb-0 w-full px-[15px] max-[991px]:mb-6 sm:w-1/2 lg:w-1/4">
             <p
@@ -271,6 +305,24 @@ const onNewsletterSubmit = async (event: Event) => {
                     :href="contact.phoneHref"
                     class="text-[13px] leading-6 text-[#85889b] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
                   >{{ contact.phoneDisplay }}</a>
+                </p>
+              </div>
+
+              <div
+                v-if="contact.whatsappHref"
+                class="relative pb-[7px] pl-5"
+              >
+                <span
+                  class="icon icon-phone absolute top-1 left-0 text-[#85889b]"
+                  aria-hidden="true"
+                />
+                <p class="m-0 w-full max-w-[195px] text-[13px] leading-6 text-[#85889b]">
+                  <a
+                    :href="contact.whatsappHref"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[13px] leading-6 text-[#85889b] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+                  >WhatsApp {{ contact.whatsapp }}</a>
                 </p>
               </div>
 

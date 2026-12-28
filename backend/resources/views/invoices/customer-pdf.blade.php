@@ -43,7 +43,9 @@
                 <strong>INVOICE / BILL</strong><br>
                 {{ $invoice->number }}<br>
                 Invoice Date: {{ $invoice->invoice_date?->format('d M Y') }}<br>
-                Source Estimate: {{ $invoice->source_estimate_number }}
+                @if ($invoice->source_estimate_number)
+                Source Estimate: {{ $invoice->source_estimate_number }}<br>
+                @endif
             </td>
         </tr>
     </table>

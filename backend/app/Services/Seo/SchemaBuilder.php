@@ -67,6 +67,7 @@ class SchemaBuilder
         $schema = [
             '@context' => 'https://schema.org',
             '@type' => 'LocalBusiness',
+            'additionalType' => 'https://schema.org/ProfessionalService',
             '@id' => $this->siteUrl.'/#localbusiness',
             'name' => Brand::name($this->settings->company_name),
             'url' => $this->siteUrl,
@@ -122,6 +123,10 @@ class SchemaBuilder
         $sameAs = $this->socialLinks();
         if ($sameAs !== []) {
             $schema['sameAs'] = $sameAs;
+        }
+
+        if ($map = $this->googleMapsUrl()) {
+            $schema['hasMap'] = $map;
         }
 
         return $this->filterNull($schema);
@@ -435,10 +440,27 @@ class SchemaBuilder
             $this->settings->youtube,
             $this->settings->linkedin,
             $this->settings->twitter,
-        ])->map(fn (?string $url) => PublicSocialUrl::sanitize($url))
+            $this->googleMapsUrl(),
+        ])->map(fn (?string $url) => PublicSocialUrl::sanitize($url) ?: $this->publicHttpsUrl($url))
             ->filter()
+            ->unique()
             ->values()
             ->all();
+    }
+
+    private function googleMapsUrl(): ?string
+    {
+        return $this->publicHttpsUrl($this->settings->google_reviews_url);
+    }
+
+    private function publicHttpsUrl(?string $url): ?string
+    {
+        $url = trim((string) $url);
+        if ($url === '' || ! preg_match('#^https://#i', $url)) {
+            return null;
+        }
+
+        return $url;
     }
 
     /**
@@ -460,6 +482,7 @@ class SchemaBuilder
             'Jhunjhunu' => 'City',
             'Mandawa' => 'City',
             'Alsisar' => 'City',
+            'Khetri' => 'City',
             'Rajasthan' => 'State',
         ];
 

@@ -28,8 +28,11 @@ useHead(() => {
 </script>
 
 <template>
-  <NuxtPage />
+  <div class="max-md:pb-[4.75rem]">
+    <NuxtPage />
+  </div>
   <LayoutWhatsAppFloat />
+  <LayoutMobileLeadBar />
   <!-- Exactly one Login + one Register modal instance for the whole app -->
   <AuthLoginModal />
   <AuthRegisterModal />

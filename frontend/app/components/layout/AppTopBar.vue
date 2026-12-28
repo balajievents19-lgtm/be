@@ -17,6 +17,10 @@ const { customer, openLogin, openRegister, logout } = useCustomerAuth()
 const email = computed(
   () => settings.value?.contact?.email || home?.value?.settings?.contact?.email || ''
 )
+const phone = computed(
+  () => settings.value?.contact?.phone || home?.value?.settings?.contact?.phone || ''
+)
+const phoneHref = computed(() => phone.value ? `tel:${phone.value.replace(/[^\d+]/g, '')}` : '')
 
 const topBarText = computed(
   () => settings.value?.header?.top_bar_text || home?.value?.settings?.header?.top_bar_text || ''
@@ -64,29 +68,37 @@ const onClick = async (item: TopBarLink, event: Event) => {
 
 <template>
   <div class="quck-link bg-navy-500 py-[3px]">
-    <UContainer class="mx-auto flex max-w-[1170px] flex-col items-center gap-1 overflow-x-hidden md:h-5 md:flex-row md:justify-between md:gap-0">
-      <a
-        v-if="email"
-        :href="`mailto:${email}`"
-        class="inline-flex items-center text-[13px] leading-[14px] text-[#d6d8e4] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      >
+    <UContainer class="mx-auto flex max-w-[1170px] flex-col items-center gap-1 overflow-x-hidden md:min-h-5 md:flex-row md:justify-between md:gap-0">
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+        <a
+          v-if="phone"
+          :href="phoneHref"
+          class="inline-flex items-center text-[13px] leading-[14px] text-[#d6d8e4] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <span
+            class="icon icon-phone mr-[5px] text-sm"
+            aria-hidden="true"
+          />
+          {{ phone }}
+        </a>
+        <a
+          v-if="email"
+          :href="`mailto:${email}`"
+          class="inline-flex items-center text-[13px] leading-[14px] text-[#d6d8e4] transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <span
+            class="icon icon-message-1 mr-[5px] text-sm"
+            aria-hidden="true"
+          />
+          {{ email }}
+        </a>
         <span
-          class="icon icon-message-1 mr-[5px] text-sm"
-          aria-hidden="true"
-        />
-        {{ email }}
-      </a>
-      <span
-        v-else-if="topBarText"
-        class="inline-flex items-center text-[13px] leading-[14px] text-[#d6d8e4]"
-      >
-        {{ topBarText }}
-      </span>
-      <span
-        v-else
-        class="inline-block h-[14px]"
-        aria-hidden="true"
-      />
+          v-else-if="topBarText"
+          class="inline-flex items-center text-[13px] leading-[14px] text-[#d6d8e4]"
+        >
+          {{ topBarText }}
+        </span>
+      </div>
 
       <ul class="m-0 flex max-w-full list-none flex-nowrap items-center justify-center p-0">
         <li
