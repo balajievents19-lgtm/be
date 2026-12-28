@@ -24,26 +24,26 @@ final class IndexCoverage
         return [
             $this->row(
                 'https://www.balajiroyalevents.com/blog',
-                'Discovered, not crawled yet',
-                'This page is in the sitemap. Open Search Console URL Inspection and request indexing. Google decides when to crawl it.',
-                'inspect'
+                'Indexing report of 25 December said discovered, not indexed',
+                'Live URL Inspection on 28 December says this page is on Google. No extra page is needed.',
+                'fixed'
             ),
             $this->row(
                 'https://www.balajiroyalevents.com/gallery/dj-sound',
-                'Discovered, not crawled yet',
-                'This gallery page is in the sitemap. Request indexing from Search Console URL Inspection.',
-                'inspect'
+                'Indexing report of 25 December said discovered, not indexed',
+                'Live URL Inspection on 28 December says this page is on Google. No extra page is needed.',
+                'fixed'
             ),
             $this->row(
                 'https://www.balajiroyalevents.com/invite',
                 'Google chose a different canonical',
-                'The page now points to its own canonical URL. Request a fresh inspection. Do not create a second copy of this page.',
+                'The page now points to its own canonical URL. Open Search Console, paste this URL into URL Inspection, and request indexing if Google still shows the old result.',
                 'inspect'
             ),
             $this->row(
                 'https://www.balajiroyalevents.com/blog/priya-ashishs-beautiful-mehndi-ceremony-in-rajasthan',
                 'Old alternate canonical, last crawled 12 October 2026',
-                'The page now uses its own canonical URL. Request a fresh inspection so Google can replace the old reading.',
+                'The page now uses its own canonical URL. Open Search Console, paste this URL into URL Inspection, and request indexing if the old reading is still shown.',
                 'inspect'
             ),
             $this->row(
@@ -104,9 +104,7 @@ final class IndexCoverage
 
     public function inspectUrl(string $url): string
     {
-        return 'https://search.google.com/search-console/inspect?resource_id='
-            .rawurlencode(self::PROPERTY)
-            .'&id='.rawurlencode($url);
+        return $this->searchConsoleUrl();
     }
 
     /**

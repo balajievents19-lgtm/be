@@ -53,7 +53,7 @@
                             <p class="m-0 text-gray-600 dark:text-gray-300">{{ $finding['solution'] }}</p>
                             @if ($finding['inspect'])
                                 <a href="{{ $finding['inspect'] }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block text-primary-600 underline">
-                                    Request indexing in Search Console
+                                    Open Search Console and inspect this URL
                                 </a>
                             @endif
                         </td>

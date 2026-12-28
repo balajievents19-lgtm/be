@@ -20,8 +20,7 @@ class IndexCoverageTest extends TestCase
             $this->assertNotSame('', trim($finding['solution']));
             $this->assertContains($finding['action'], ['inspect', 'none', 'fixed']);
             if ($finding['action'] === 'inspect') {
-                $this->assertStringContainsString('search.google.com/search-console/inspect', $coverage->inspectUrl($finding['url']));
-                $this->assertStringContainsString(rawurlencode($finding['url']), $coverage->inspectUrl($finding['url']));
+                $this->assertStringContainsString('search.google.com/search-console', $coverage->inspectUrl($finding['url']));
             }
         }
     }
