@@ -10,7 +10,7 @@
 |---|---|
 | Current production baseline | `1998588f7dff1fb1807fad8cade8a6d508f84a1e` |
 | Latest application commit | `1998588f7dff1fb1807fad8cade8a6d508f84a1e` |
-| Latest report commit | `c67e40b4d920e5078156d895f29fdccc7ab1c136` plus the SHA-stamp follow-up on `main` |
+| Latest report commit | `48a607428724c76faaf730a551b7cf3b0f1e0c06` |
 | Production deploy this cycle | not performed |
 | Fageriya modified | no |
 
