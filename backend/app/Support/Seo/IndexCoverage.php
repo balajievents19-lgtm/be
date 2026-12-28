@@ -37,7 +37,7 @@ final class IndexCoverage
             $this->row(
                 'https://www.balajiroyalevents.com/invite',
                 'Google chose a different canonical',
-                'The page now points to its own canonical URL. Open Search Console, paste this URL into URL Inspection, and request indexing if Google still shows the old result.',
+                'Google crawled this page on 28 December and chose the non-www URL. The non-www URL already redirects to www. Request indexing of the www URL in Search Console.',
                 'inspect'
             ),
             $this->row(
