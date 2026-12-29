@@ -9,6 +9,7 @@ const props = defineProps<{
 }>()
 
 const { submitContact } = usePublicForms()
+const captcha = ref<{ payload: () => Record<string, string>, validate: () => string, reload: () => Promise<void> } | null>(null)
 const route = useRoute()
 const { customer, loaded } = useCustomerAuth()
 const { data: settings } = useSettings()
@@ -101,6 +102,12 @@ const onSubmit = async (event: Event) => {
     return
   }
 
+  const captchaError = captcha.value?.validate() || ''
+  if (captchaError) {
+    apiError.value = captchaError
+    return
+  }
+
   submitting.value = true
   try {
     const response = await submitContact({
@@ -112,7 +119,8 @@ const onSubmit = async (event: Event) => {
       service_interested: props.serviceTitle,
       event_date: form.date.trim() || null,
       source: 'service_inquiry',
-      website: ''
+      website: '',
+      ...captcha.value?.payload()
     })
     sent.value = true
     trackGenerateLead({
@@ -129,7 +137,9 @@ const onSubmit = async (event: Event) => {
       form.email = ''
       form.phone = ''
     }
+    await captcha.value?.reload()
   } catch (error: unknown) {
+    await captcha.value?.reload()
     const err = error as { data?: { message?: string }, message?: string }
     apiError.value = err?.data?.message || err?.message || 'Unable to send inquiry. Please try again.'
   } finally {
@@ -247,6 +257,10 @@ const onSubmit = async (event: Event) => {
           class="box-border h-[38px] w-full rounded-[3px] border border-solid border-[#cccccc] px-2.5 py-[5px] text-[13px] leading-[26px] text-[#333] italic outline-none"
         >
       </div>
+      <FormsInquiryCaptcha
+        ref="captcha"
+        compact
+      />
       <div class="submit-box mt-0.5 block">
         <button
           type="submit"

@@ -89,4 +89,35 @@ class SiteCrawlerTest extends TestCase
         $this->assertFalse($about['ready']);
         $this->assertSame(404, $about['status']);
     }
+
+    public function test_production_crawl_reads_loopback_instead_of_the_public_site(): void
+    {
+        $this->app['env'] = 'production';
+        $requested = [];
+
+        Http::fake(function ($request) use (&$requested) {
+            $requested[] = $request->url();
+            $url = $request->url();
+
+            if (str_contains($url, '/robots.txt')) {
+                return Http::response("User-agent: *\nAllow: /\nSitemap: https://frontend.test/sitemap.xml\n", 200);
+            }
+
+            if (str_contains($url, '/sitemap.xml')) {
+                return Http::response('<?xml version="1.0"?><urlset><loc>https://frontend.test/</loc></urlset>', 200);
+            }
+
+            return Http::response(
+                '<html><head><title>Balaji Royal Events</title><link rel="canonical" href="https://frontend.test"><meta name="robots" content="index, follow"></head></html>',
+                200,
+            );
+        });
+
+        app(SiteCrawler::class)->run();
+
+        $this->assertContains('http://127.0.0.1:8000/robots.txt', $requested);
+        $this->assertContains('http://127.0.0.1:8000/sitemap.xml', $requested);
+        $this->assertContains('http://127.0.0.1:3002/', $requested);
+        $this->assertFalse(collect($requested)->contains(fn (string $url): bool => str_starts_with($url, 'https://frontend.test')));
+    }
 }

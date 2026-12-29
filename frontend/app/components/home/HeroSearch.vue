@@ -40,6 +40,7 @@ const form = reactive<SearchForm>({
 const submitting = ref(false)
 const submitted = ref(false)
 const apiError = ref('')
+const captcha = ref<{ payload: () => Record<string, string>, validate: () => string, reload: () => Promise<void> } | null>(null)
 const mobileError = ref('')
 const mobileTouched = ref(false)
 
@@ -119,6 +120,12 @@ const search = async () => {
     return
   }
 
+  const captchaError = captcha.value?.validate() || ''
+  if (captchaError) {
+    apiError.value = captchaError
+    return
+  }
+
   submitting.value = true
   try {
     const response = await submitContact({
@@ -138,7 +145,8 @@ const search = async () => {
       event_location: form.location.trim(),
       budget: form.budget.trim() || null,
       source: 'slider',
-      website: ''
+      website: '',
+      ...captcha.value?.payload()
     })
 
     submitted.value = true
@@ -154,11 +162,13 @@ const search = async () => {
     form.location = ''
     form.date = ''
     form.budget = ''
+    await captcha.value?.reload()
     form.website = ''
     mobileTouched.value = false
     mobileError.value = ''
   } catch (error: unknown) {
     apiError.value = enquiryErrorFromApi(error)
+    await captcha.value?.reload()
   } finally {
     submitting.value = false
   }
@@ -287,6 +297,11 @@ const search = async () => {
     >
       Thank you! Our team will contact you shortly.
     </p>
+
+    <FormsInquiryCaptcha
+      ref="captcha"
+      compact
+    />
 
     <div class="mb-[15px] w-full">
       <button

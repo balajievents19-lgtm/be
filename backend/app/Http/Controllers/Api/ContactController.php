@@ -12,6 +12,7 @@ use App\Models\Customer;
 use App\Models\EventType;
 use App\Models\Setting;
 use App\Notifications\NewContactInquiryNotification;
+use App\Support\Captcha;
 use App\Support\PhoneNumber;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
@@ -23,6 +24,8 @@ class ContactController extends Controller
 {
     public function store(StoreContactInquiryRequest $request): JsonResponse
     {
+        Captcha::assertInquiry($request);
+
         $gated = $this->assertVerifiedCustomerInquiry($request);
         if ($gated instanceof JsonResponse) {
             return $gated;

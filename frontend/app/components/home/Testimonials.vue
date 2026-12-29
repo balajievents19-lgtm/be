@@ -22,6 +22,7 @@ const props = withDefaults(defineProps<{
 })
 
 const { submitContact } = usePublicForms()
+const captcha = ref<{ payload: () => Record<string, string>, validate: () => string, reload: () => Promise<void> } | null>(null)
 
 const modules = [A11y, Autoplay, Keyboard, Pagination]
 const prefersReducedMotion = ref(false)
@@ -126,6 +127,12 @@ const onShareSubmit = async (event: Event) => {
     return
   }
 
+  const captchaError = captcha.value?.validate() || ''
+  if (captchaError) {
+    shareApiError.value = captchaError
+    return
+  }
+
   shareSubmitting.value = true
   try {
     const response = await submitContact({
@@ -135,7 +142,8 @@ const onShareSubmit = async (event: Event) => {
       subject: 'Share Your Story',
       message: shareForm.story.trim(),
       source: 'contact_page',
-      website: ''
+      website: '',
+      ...captcha.value?.payload()
     })
     shareSent.value = true
     trackGenerateLead({
@@ -148,7 +156,9 @@ const onShareSubmit = async (event: Event) => {
     shareForm.mobile = ''
     shareForm.story = ''
     shareForm.website = ''
+    await captcha.value?.reload()
   } catch (error: unknown) {
+    await captcha.value?.reload()
     const err = error as { data?: { message?: string }, message?: string }
     shareApiError.value = err?.data?.message || err?.message || 'Unable to submit your story. Please try again.'
   } finally {
@@ -549,6 +559,11 @@ const onShareSubmit = async (event: Event) => {
                   {{ shareErrors.story }}
                 </p>
               </div>
+
+              <FormsInquiryCaptcha
+                ref="captcha"
+                compact
+              />
 
               <div>
                 <button

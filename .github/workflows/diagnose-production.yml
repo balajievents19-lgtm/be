@@ -1,0 +1,80 @@
+name: Diagnose production
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: balaji-production-diagnose
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    name: Read Balaji health and logs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require SSH secrets
+        id: sshcfg
+        env:
+          HOST: ${{ secrets.BALAJI_VPS_HOST }}
+          USER: ${{ secrets.BALAJI_VPS_USER }}
+          KEY: ${{ secrets.BALAJI_VPS_SSH_KEY }}
+          PORT: ${{ secrets.BALAJI_VPS_PORT }}
+        run: |
+          set -euo pipefail
+          missing=0
+          if [ -z "${HOST}" ]; then echo "Missing GitHub secret: BALAJI_VPS_HOST"; missing=1; fi
+          if [ -z "${USER}" ]; then echo "Missing GitHub secret: BALAJI_VPS_USER"; missing=1; fi
+          if [ -z "${KEY}" ]; then echo "Missing GitHub secret: BALAJI_VPS_SSH_KEY"; missing=1; fi
+          if [ -z "${PORT}" ]; then echo "Missing GitHub secret: BALAJI_VPS_PORT (set to 22 if unsure)"; missing=1; fi
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          host="$(printf '%s' "$HOST" | tr -d '\r' | awk '{$1=$1;print}')"
+          user="$(printf '%s' "$USER" | tr -d '\r' | awk '{$1=$1;print}')"
+          port="$(printf '%s' "$PORT" | tr -d '\r' | awk '{$1=$1;print}')"
+          echo "host=$host" >> "$GITHUB_OUTPUT"
+          echo "username=$user" >> "$GITHUB_OUTPUT"
+          echo "port=$port" >> "$GITHUB_OUTPUT"
+
+      - name: Read Balaji status only
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ steps.sshcfg.outputs.host }}
+          username: ${{ steps.sshcfg.outputs.username }}
+          key: ${{ secrets.BALAJI_VPS_SSH_KEY }}
+          passphrase: ${{ secrets.BALAJI_VPS_SSH_PASSPHRASE }}
+          port: ${{ steps.sshcfg.outputs.port }}
+          protocol: tcp4
+          timeout: 1m
+          command_timeout: 5m
+          request_pty: false
+          script: |
+            set -euo pipefail
+            echo "=== utc ==="
+            date -u
+            echo "=== disk ==="
+            df -h / /var/www/balajiroyalevents || true
+            echo "=== memory ==="
+            free -m || true
+            echo "=== balaji services ==="
+            systemctl is-active balaji-laravel.service || true
+            systemctl is-active balaji-nuxt.service || true
+            systemctl is-active nginx || true
+            systemctl status balaji-laravel.service --no-pager -l | sed -n '1,40p' || true
+            systemctl status balaji-nuxt.service --no-pager -l | sed -n '1,40p' || true
+            echo "=== listeners ==="
+            ss -lptn | grep -E '8000|3002|3001|:80|:443' || true
+            echo "=== loopback health ==="
+            curl -sS -o /dev/null -w "laravel_up %{http_code} %{time_total}\n" --max-time 10 http://127.0.0.1:8000/up || true
+            curl -sS -o /dev/null -w "nuxt_home %{http_code} %{time_total}\n" --max-time 15 -H "Host: www.balajiroyalevents.com" http://127.0.0.1:3002/ || true
+            echo "=== laravel log ==="
+            if [ -f /var/www/balajiroyalevents/current/backend/storage/logs/laravel.log ]; then
+              tail -n 80 /var/www/balajiroyalevents/current/backend/storage/logs/laravel.log | sed -E 's/(password|secret|token|authorization|api[_-]?key)[=:][^[:space:]]+/\1=REDACTED/Ig'
+            else
+              echo "laravel.log missing"
+            fi
+            echo "=== journal laravel ==="
+            journalctl -u balaji-laravel.service -n 40 --no-pager || true
+            echo "=== journal nuxt ==="
+            journalctl -u balaji-nuxt.service -n 40 --no-pager || true

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AdminAnalyticsController;
 use App\Http\Controllers\Api\AnalyticsCollectController;
 use App\Http\Controllers\Api\BlogController;
+use App\Http\Controllers\Api\CaptchaController;
 use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\Customer\AccountSecurityController;
 use App\Http\Controllers\Api\Customer\AuthController as CustomerAuthController;
@@ -62,6 +63,9 @@ Route::get('/geo/reverse', [GeoController::class, 'reverse'])
 Route::get('/geo/search', [GeoController::class, 'search'])
     ->middleware('throttle:geo')
     ->name('api.geo.search');
+Route::get('/captcha', [CaptchaController::class, 'show'])
+    ->middleware('throttle:api')
+    ->name('api.captcha.show');
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:contact')
     ->name('api.contact.store');

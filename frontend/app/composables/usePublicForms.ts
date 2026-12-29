@@ -12,6 +12,9 @@ export interface ContactPayload {
   budget?: string | null
   source?: string | null
   website?: string
+  captcha_id?: string
+  captcha_answer?: string
+  captcha_token?: string
 }
 
 export interface NewsletterPayload {

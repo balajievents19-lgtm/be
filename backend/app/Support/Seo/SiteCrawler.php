@@ -114,15 +114,35 @@ final class SiteCrawler
             try {
                 return Http::timeout(20)
                     ->connectTimeout(8)
-                    ->withHeaders(['User-Agent' => self::USER_AGENT])
+                    ->withHeaders([
+                        'User-Agent' => self::USER_AGENT,
+                        'Host' => (string) (parse_url($url, PHP_URL_HOST) ?: 'www.balajiroyalevents.com'),
+                        'X-Forwarded-Proto' => 'https',
+                    ])
                     ->withoutRedirecting()
-                    ->get($url);
+                    ->get($this->requestUrl($url));
             } catch (Throwable $exception) {
                 $last = $exception;
             }
         }
 
         return $last;
+    }
+
+    private function requestUrl(string $publicUrl): string
+    {
+        if (! app()->environment('production')) {
+            return $publicUrl;
+        }
+
+        $path = (string) (parse_url($publicUrl, PHP_URL_PATH) ?: '/');
+        $query = parse_url($publicUrl, PHP_URL_QUERY);
+        $suffix = $path.(is_string($query) && $query !== '' ? '?'.$query : '');
+        $laravelPath = in_array($path, ['/robots.txt', '/sitemap.xml', '/up'], true)
+            || str_starts_with($path, '/api')
+            || str_starts_with($path, '/admin');
+
+        return ($laravelPath ? 'http://127.0.0.1:8000' : 'http://127.0.0.1:3002').$suffix;
     }
 
     /**

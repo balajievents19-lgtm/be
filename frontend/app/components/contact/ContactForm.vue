@@ -65,6 +65,7 @@ const errors = reactive({
 const submitted = ref(false)
 const submitting = ref(false)
 const apiError = ref('')
+const captcha = ref<{ payload: () => Record<string, string>, validate: () => string, reload: () => Promise<void> } | null>(null)
 
 const applyEnquiryContext = () => {
   if (!enquiryContext.value) {
@@ -115,6 +116,12 @@ const onSubmit = async (event: Event) => {
     return
   }
 
+  const captchaError = captcha.value?.validate() || ''
+  if (captchaError) {
+    apiError.value = captchaError
+    return
+  }
+
   submitting.value = true
   try {
     const response = await submitContact({
@@ -125,7 +132,8 @@ const onSubmit = async (event: Event) => {
       message: form.message.trim(),
       service_interested: enquiryContext.value?.interested ?? null,
       source: enquiryContext.value?.source ?? 'contact_page',
-      website: ''
+      website: '',
+      ...captcha.value?.payload()
     })
     submitted.value = true
     trackGenerateLead({
@@ -140,7 +148,9 @@ const onSubmit = async (event: Event) => {
     form.subject = enquiryContext.value?.subject ?? ''
     form.message = ''
     form.website = ''
+    await captcha.value?.reload()
   } catch (error: unknown) {
+    await captcha.value?.reload()
     const err = error as { data?: { message?: string }, message?: string }
     apiError.value = err?.data?.message || err?.message || 'Unable to send your message. Please try again.'
   } finally {
@@ -321,6 +331,8 @@ const onSubmit = async (event: Event) => {
               {{ errors.message }}
             </p>
           </div>
+
+          <FormsInquiryCaptcha ref="captcha" />
 
           <button
             type="submit"

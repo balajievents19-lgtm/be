@@ -40,6 +40,9 @@ class StoreContactInquiryRequest extends FormRequest
             'event_location' => ['nullable', 'string', 'max:255'],
             'budget' => ['nullable', 'string', 'max:100'],
             'source' => ['nullable', 'string', 'max:64'],
+            'captcha_id' => ['nullable', 'string', 'max:64'],
+            'captcha_answer' => ['nullable', 'string', 'max:16'],
+            'captcha_token' => ['nullable', 'string', 'max:2048'],
             'customer_id' => ['prohibited'],
             'website' => ['prohibited'],
         ];
