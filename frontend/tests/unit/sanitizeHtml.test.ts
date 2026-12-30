@@ -65,4 +65,11 @@ describe('sanitizeMapEmbed', () => {
     assert.equal(out.toLowerCase().includes('onclick'), false)
     assert.equal(out.includes('<script'), false)
   })
+
+  it('decodes encoded ampersands so the embed query stays intact', () => {
+    const dirty = '<iframe src="https://maps.google.com/maps?q=place_id:ChIJBymY3mE5EzkRsExzAapRL1o&amp;output=embed"></iframe>'
+    const out = sanitizeMapEmbed(dirty)
+    assert.match(out, /src="https:\/\/maps\.google\.com\/maps\?q=place_id:ChIJBymY3mE5EzkRsExzAapRL1o&amp;output=embed"/)
+    assert.equal(out.includes('&amp;amp;'), false)
+  })
 })

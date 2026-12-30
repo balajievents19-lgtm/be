@@ -79,10 +79,11 @@ export function sanitizeMapEmbed(embed: string | null | undefined): string {
   }
 
   if (/^https?:\/\//i.test(raw) && !/<[\s\S]*>/.test(raw)) {
-    if (!isAllowedMapUrl(raw)) {
+    const decoded = decodeHtmlEntities(raw)
+    if (!isAllowedMapUrl(decoded)) {
       return ''
     }
-    return buildMapIframe(raw)
+    return buildMapIframe(decoded)
   }
 
   const cleaned = sanitizeHtml(raw, {
@@ -118,7 +119,7 @@ export function sanitizeMapEmbed(embed: string | null | undefined): string {
 
   // Rebuild from the first iframe src so leftover markup cannot slip through.
   const srcMatch = cleaned.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i)
-  const src = srcMatch?.[1] || srcMatch?.[2] || srcMatch?.[3] || ''
+  const src = decodeHtmlEntities(srcMatch?.[1] || srcMatch?.[2] || srcMatch?.[3] || '')
   if (!isAllowedMapUrl(src)) {
     return ''
   }
@@ -135,6 +136,23 @@ export function isSafeHref(href: string): boolean {
     return true
   }
   return /^(https?:|mailto:|tel:)/i.test(value)
+}
+
+function decodeHtmlEntities(value: string): string {
+  let current = value.trim()
+  for (let i = 0; i < 3; i += 1) {
+    const next = current
+      .replace(/&amp;/gi, '&')
+      .replace(/&quot;/gi, '\x22')
+      .replace(/&#39;/g, '\x27')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+    if (next === current) {
+      break
+    }
+    current = next
+  }
+  return current
 }
 
 function isAllowedMapUrl(url: string): boolean {

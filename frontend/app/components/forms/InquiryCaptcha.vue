@@ -3,6 +3,7 @@ const props = defineProps<{
   compact?: boolean
 }>()
 
+const fieldId = `inquiry-captcha-${useId()}`
 const enabled = ref(false)
 const question = ref('')
 const challengeId = ref('')
@@ -61,20 +62,22 @@ defineExpose({
   >
     <label
       class="mb-1.5 block font-normal text-[#666]"
-      for="inquiry-captcha-answer"
+      :for="fieldId"
     >
       Security check
       <span v-if="question">: {{ question }}</span>
     </label>
     <input
       v-if="enabled"
-      id="inquiry-captcha-answer"
+      :id="fieldId"
       v-model="answer"
       type="text"
       inputmode="numeric"
       autocomplete="off"
       maxlength="2"
-      class="box-border h-[38px] w-full border border-solid border-[#e8e8e8] px-2.5 py-2.5 text-sm text-[#333] outline-none"
+      placeholder="Type the answer"
+      :aria-label="question ? `Security check: ${question}` : 'Security check answer'"
+      class="box-border h-[42px] w-full rounded border border-solid border-[#b8b8b8] bg-white px-2.5 py-2.5 text-sm text-[#333] outline-none"
     >
     <p
       v-if="loadError"
