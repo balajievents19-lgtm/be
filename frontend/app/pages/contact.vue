@@ -30,7 +30,11 @@ const contactBoxes = computed(() => contactBoxesFromSettings(settings.value))
 
       <ContactForm />
 
-      <ContactMap :embed="settings?.contact?.google_map_embed" />
+      <ContactMap
+        :embed="settings?.contact?.google_map_embed"
+        :address="settings?.contact?.address"
+        :name="settings?.company?.name"
+      />
     </main>
 
     <HomeFooter :settings="settings" />
